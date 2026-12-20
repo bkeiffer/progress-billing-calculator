@@ -1,0 +1,2670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Progress Billing &amp; Retainage Calculator — AIA-Style Pay App Workbench | Mapline Ops</title>
+  <meta name="description" content="Free browser-local AIA-style progress billing, schedule of values, and retainage calculator for subcontractors and general contractors. Cent-exact math, automated cross-checks, CSV/JSON backup, and print-ready PDF.">
+  <meta property="og:title" content="Progress Billing &amp; Retainage Calculator — Mapline Ops">
+  <meta property="og:description" content="Modern client-side AIA-style progress billing &amp; schedule of values workbench with cent-exact retainage math and automated reconciliation checks.">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --bg-input-cell: #FAFBFD;
+      --bg-hover: #F8FAFC;
+      --ink-primary: #0F172A;
+      --ink-secondary: #475569;
+      --ink-muted: #526071;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+
+      --emerald: #047857;
+      --emerald-hover: #065F46;
+      --emerald-tint: #ECFDF5;
+      --emerald-border: #A7F3D0;
+
+      --amber: #D97706;
+      --amber-ink: #92400E;
+      --amber-tint: #FFFBEB;
+      --amber-border: #FDE68A;
+
+      --crimson: #DC2626;
+      --crimson-ink: #B91C1C;
+      --crimson-tint: #FEF2F2;
+      --crimson-border: #FECACA;
+
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+      --shadow-hover: 0 2px 4px rgba(15, 23, 42, 0.06), 0 8px 20px rgba(15, 23, 42, 0.05);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--emerald);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      z-index: 1000;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.875rem;
+    }
+    .skip-link:focus {
+      left: 16px;
+      top: 16px;
+      outline: 2px solid var(--ink-primary);
+      outline-offset: 2px;
+    }
+
+    /* Top Nav Bar */
+    .topbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 11px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink-primary);
+    }
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--emerald);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(4, 120, 87, 0.24);
+    }
+    .brand-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: -0.015em;
+    }
+    .brand-divider {
+      color: var(--border-strong);
+      font-weight: 400;
+    }
+    .brand-product {
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+    .privacy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--emerald);
+      background: var(--emerald-tint);
+      border: 1px solid var(--emerald-border);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .privacy-pill svg {
+      flex-shrink: 0;
+    }
+
+    /* Main Container */
+    .page-shell {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px 24px 72px;
+    }
+
+    /* Print-only Document Header */
+    .print-doc-header {
+      display: none;
+    }
+
+    /* Hero Header */
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .hero-copy h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      color: var(--ink-primary);
+    }
+    .hero-copy p {
+      margin: 6px 0 0;
+      font-size: 0.93rem;
+      color: var(--ink-secondary);
+      max-width: 600px;
+    }
+
+    /* Toolbar & Buttons */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .toolbar-sep {
+      width: 1px;
+      height: 22px;
+      background: var(--border-strong);
+      margin: 0 2px;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      line-height: 1.25;
+      min-height: 38px;
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease, box-shadow 0.14s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+      white-space: nowrap;
+    }
+    .btn:hover {
+      background: var(--bg-subtle);
+      border-color: #94A3B8;
+    }
+    .btn:active {
+      transform: translateY(1px);
+    }
+    .btn:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--emerald);
+      outline-offset: 2px;
+    }
+    .btn-primary {
+      background: var(--emerald);
+      color: #FFFFFF;
+      border-color: var(--emerald);
+      box-shadow: 0 1px 2px rgba(4, 120, 87, 0.2), 0 2px 6px rgba(4, 120, 87, 0.15);
+    }
+    .btn-primary:hover {
+      background: var(--emerald-hover);
+      border-color: var(--emerald-hover);
+    }
+    .btn-ghost {
+      border-color: var(--border);
+      color: var(--ink-secondary);
+      background: var(--bg-surface);
+    }
+    .btn-danger {
+      color: var(--crimson-ink);
+      border-color: var(--crimson-border);
+      background: var(--bg-surface);
+    }
+    .btn-danger:hover {
+      background: var(--crimson-tint);
+      border-color: var(--crimson);
+    }
+
+    /* Overview KPI + Visual Progress Dashboard */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      transition: box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .kpi-card:hover {
+      box-shadow: var(--shadow-hover);
+    }
+    .kpi-card.kpi-featured {
+      border-color: var(--emerald-border);
+      background: linear-gradient(180deg, #FFFFFF 0%, #F2FBF7 100%);
+    }
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .kpi-label {
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      letter-spacing: 0.01em;
+    }
+    .kpi-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .kpi-featured .kpi-icon {
+      background: var(--emerald-tint);
+      color: var(--emerald);
+    }
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.42rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+    .kpi-featured .kpi-value {
+      color: var(--emerald);
+    }
+    .kpi-meta {
+      font-size: 0.77rem;
+      color: var(--ink-muted);
+    }
+
+    /* Ring Card */
+    .ring-card {
+      flex-direction: row;
+      align-items: center;
+      gap: 14px;
+    }
+    .ring-wrap {
+      position: relative;
+      width: 74px;
+      height: 74px;
+      flex-shrink: 0;
+    }
+    .ring-svg {
+      width: 74px;
+      height: 74px;
+      transform: rotate(-90deg);
+    }
+    .ring-track {
+      fill: none;
+      stroke: #E2E8F0;
+      stroke-width: 7;
+    }
+    .ring-progress {
+      fill: none;
+      stroke: var(--emerald);
+      stroke-width: 7;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.35s ease, stroke 0.2s ease;
+    }
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+    .ring-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    /* Billing Breakdown Bar */
+    .breakdown-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 18px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-card);
+    }
+    .breakdown-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 9px;
+      flex-wrap: wrap;
+    }
+    .breakdown-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+    .breakdown-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.76rem;
+      color: var(--ink-secondary);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .bar-track {
+      height: 9px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+      display: flex;
+    }
+    .bar-seg {
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+    .seg-prev { background: #334155; }
+    .seg-due { background: var(--emerald); }
+    .seg-ret { background: var(--amber); }
+
+    /* Cards / Sections */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--emerald-tint);
+      color: var(--emerald);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .card-head h2 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+    }
+    .card-sub {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+    .card-body {
+      padding: 18px 20px;
+    }
+
+    /* Balanced 12-Column Form Grid */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 14px 16px;
+    }
+    .col-6 { grid-column: span 6; }
+    .col-4 { grid-column: span 4; }
+    .col-3 { grid-column: span 3; }
+    .meta-divider {
+      grid-column: 1 / -1;
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field label {
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+    .field input {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 0.89rem;
+      min-height: 40px;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .field input.num-input {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    .field input:hover {
+      border-color: #94A3B8;
+    }
+    .field input:focus-visible {
+      outline: 2px solid var(--emerald);
+      outline-offset: 1px;
+      border-color: var(--emerald);
+    }
+    .field input:focus:not(:focus-visible) {
+      outline: none;
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.14);
+    }
+    .field-hint {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+    }
+
+    /* Change Orders Collapsible */
+    details.co-details summary {
+      list-style: none;
+      cursor: pointer;
+    }
+    details.co-details summary::-webkit-details-marker {
+      display: none;
+    }
+    details.co-details summary:focus-visible {
+      outline: 2px solid var(--emerald);
+      outline-offset: -2px;
+    }
+    .co-summary-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 20px;
+      flex-wrap: wrap;
+      transition: background-color 0.12s ease;
+    }
+    .co-summary-bar:hover {
+      background: var(--bg-hover);
+    }
+    details.co-details[open] .co-summary-bar {
+      border-bottom: 1px solid var(--border);
+    }
+    .co-chevron {
+      transition: transform 0.2s ease;
+      color: var(--ink-secondary);
+    }
+    details.co-details[open] .co-chevron {
+      transform: rotate(180deg);
+    }
+    .co-metrics {
+      display: flex;
+      gap: 18px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.83rem;
+      color: var(--ink-secondary);
+      flex-wrap: wrap;
+    }
+    .co-metrics strong {
+      color: var(--ink-primary);
+    }
+
+    /* Ledger Tables */
+    .scroll-hint {
+      display: none;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      padding: 7px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table.ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      min-width: 1080px;
+    }
+    table.co-table {
+      min-width: 640px;
+    }
+    .ledger-table th {
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.035em;
+      font-weight: 700;
+      padding: 10px 7px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: bottom;
+      white-space: nowrap;
+    }
+    .ledger-table th:first-child,
+    .ledger-table td:first-child {
+      padding-left: 14px;
+    }
+    .ledger-table th:last-child,
+    .ledger-table td:last-child {
+      padding-right: 12px;
+    }
+    .ledger-table th.num,
+    .ledger-table td.num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .ledger-table td {
+      padding: 5px 4px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .ledger-table tbody tr:hover {
+      background: #F8FAFC;
+    }
+    .ledger-table tbody tr.row-overbilled {
+      background: var(--crimson-tint);
+    }
+    .ledger-table td input {
+      width: 100%;
+      padding: 6px 6px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: var(--bg-input-cell);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      min-height: 34px;
+      transition: border-color 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .ledger-table td input:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-surface);
+    }
+    .ledger-table td input:focus-visible {
+      outline: 2px solid var(--emerald);
+      outline-offset: 0px;
+      border-color: var(--emerald);
+      background: var(--bg-surface);
+    }
+    .ledger-table td input:focus:not(:focus-visible) {
+      outline: none;
+      border-color: var(--emerald);
+      background: var(--bg-surface);
+      box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.14);
+    }
+    .ledger-table td.num input {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .ledger-table td.calc-cell {
+      padding: 6px 7px;
+      color: var(--ink-primary);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .ledger-table tbody tr.row-overbilled td.calc-cell {
+      color: var(--crimson-ink);
+      font-weight: 700;
+    }
+    .ledger-table tfoot td {
+      background: var(--bg-subtle);
+      border-top: 2px solid var(--border-strong);
+      border-bottom: none;
+      font-weight: 700;
+      padding: 11px 7px;
+      white-space: nowrap;
+      color: var(--ink-primary);
+    }
+    .row-actions {
+      display: flex;
+      gap: 4px;
+      justify-content: center;
+    }
+    .icon-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+      min-height: 30px;
+      min-width: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
+      background: var(--bg-subtle);
+    }
+    .icon-btn:focus-visible {
+      outline: 2px solid var(--emerald);
+      outline-offset: 2px;
+    }
+    .icon-btn.del:hover {
+      border-color: var(--crimson-border);
+      color: var(--crimson-ink);
+      background: var(--crimson-tint);
+    }
+    .table-footer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-surface);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Split Summary + Cross-Check */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+      align-items: start;
+    }
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .summary-table tr {
+      border-bottom: 1px solid var(--border);
+    }
+    .summary-table tr:last-child {
+      border-bottom: none;
+    }
+    .summary-table td {
+      padding: 11px 16px;
+      vertical-align: middle;
+    }
+    .summary-table .line-no {
+      width: 44px;
+      padding-right: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+    .summary-table .line-label {
+      padding-left: 4px;
+      font-size: 0.9rem;
+      color: var(--ink-primary);
+    }
+    .summary-table .line-sub {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+    .summary-table .line-val {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.93rem;
+      font-weight: 600;
+      white-space: nowrap;
+      width: 155px;
+    }
+    .summary-table tr.sub-row td {
+      padding-top: 7px;
+      padding-bottom: 7px;
+      font-size: 0.83rem;
+      color: var(--ink-secondary);
+      background: #FAFBFD;
+    }
+    .summary-table tr.sub-row .line-no {
+      padding-left: 24px;
+      font-size: 0.76rem;
+    }
+    .summary-table tr.sub-row .line-label {
+      padding-left: 4px;
+    }
+    .summary-table tr.sub-row .line-val {
+      font-size: 0.84rem;
+      font-weight: 500;
+    }
+    .summary-table tr.total-row {
+      background: var(--emerald-tint);
+      border-top: 2px solid var(--emerald);
+      border-bottom: 2px solid var(--emerald);
+    }
+    .summary-table tr.total-row .line-label,
+    .summary-table tr.total-row .line-no {
+      font-weight: 700;
+      color: var(--emerald);
+    }
+    .summary-table tr.total-row .line-val {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--emerald);
+    }
+
+    /* Status Badges & Diagnostics */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .status-badge.pass {
+      background: var(--emerald-tint);
+      color: var(--emerald);
+      border-color: var(--emerald-border);
+    }
+    .status-badge.warn {
+      background: var(--amber-tint);
+      color: var(--amber-ink);
+      border-color: var(--amber-border);
+    }
+    .status-badge.err {
+      background: var(--crimson-tint);
+      color: var(--crimson-ink);
+      border-color: var(--crimson-border);
+    }
+    .diag-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .diag-item {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 0.85rem;
+    }
+    .diag-item.pass {
+      background: var(--emerald-tint);
+      border-color: var(--emerald-border);
+    }
+    .diag-item.warn {
+      background: var(--amber-tint);
+      border-color: var(--amber-border);
+    }
+    .diag-item.err {
+      background: var(--crimson-tint);
+      border-color: var(--crimson-border);
+    }
+    .diag-icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .diag-item.pass .diag-icon,
+    .diag-item.pass .diag-title { color: var(--emerald); }
+    .diag-item.warn .diag-icon,
+    .diag-item.warn .diag-title { color: var(--amber-ink); }
+    .diag-item.err .diag-icon,
+    .diag-item.err .diag-title { color: var(--crimson-ink); }
+    .diag-title {
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .diag-detail {
+      color: var(--ink-secondary);
+      line-height: 1.4;
+    }
+    .diag-action {
+      margin-top: 8px;
+    }
+
+    /* Pro Demand-Test Card */
+    .pro-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 22px 24px;
+      margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 24px;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .pro-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--emerald);
+    }
+    .pro-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--emerald);
+      margin-bottom: 6px;
+    }
+    .pro-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.22rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+    .pro-card p {
+      margin: 0 0 12px;
+      font-size: 0.89rem;
+      color: var(--ink-secondary);
+    }
+    .pro-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 7px;
+      font-size: 0.86rem;
+      color: var(--ink-primary);
+    }
+    .pro-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .pro-list svg {
+      color: var(--emerald);
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+    .pro-cta-panel {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pro-price {
+      font-family: var(--font-mono);
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+    .pro-price span {
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+    .pro-email-fallback {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    /* Footer */
+    footer.site-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+      font-size: 0.79rem;
+      color: var(--ink-secondary);
+      display: grid;
+      gap: 8px;
+    }
+    footer.site-footer p {
+      margin: 0;
+      line-height: 1.55;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      background: var(--ink-primary);
+      color: #FFFFFF;
+      padding: 11px 16px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 900;
+    }
+    .toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Mobile Sticky Bar */
+    .mobile-sticky-bar {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Responsive */
+    @media (max-width: 1140px) {
+      .scroll-hint {
+        display: block;
+      }
+      .overview-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .col-6 { grid-column: span 12; }
+      .col-4 { grid-column: span 6; }
+      .col-3 { grid-column: span 6; }
+      .split-grid,
+      .pro-card {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .topbar-inner {
+        padding: 10px 14px;
+      }
+      .brand-product, .brand-divider {
+        display: none;
+      }
+      .page-shell {
+        padding: 16px 14px 96px;
+      }
+      .hero-copy h1 {
+        font-size: 1.4rem;
+      }
+      .toolbar-sep {
+        display: none;
+      }
+      .overview-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .ring-card {
+        grid-column: 1 / -1;
+      }
+      .kpi-card:last-child {
+        grid-column: 1 / -1;
+      }
+      .kpi-card {
+        padding: 14px;
+      }
+      .kpi-value {
+        font-size: 1.18rem;
+      }
+      .col-6, .col-4, .col-3 {
+        grid-column: span 12;
+      }
+      /* Strict >=44px touch targets & 16px anti-zoom inputs on mobile */
+      .btn,
+      .field input,
+      .ledger-table td input,
+      details.co-details summary {
+        min-height: 44px;
+      }
+      .field input,
+      .ledger-table td input {
+        font-size: 16px;
+      }
+      .icon-btn {
+        min-height: 44px;
+        min-width: 44px;
+      }
+      .summary-table td {
+        padding: 10px 12px;
+      }
+      .summary-table .line-val {
+        width: auto;
+        font-size: 0.88rem;
+      }
+      .mobile-sticky-bar {
+        display: flex;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--bg-surface);
+        border-top: 1px solid var(--border);
+        box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+        padding: 10px 14px;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        z-index: 800;
+      }
+      .mob-due-col {
+        display: flex;
+        flex-direction: column;
+      }
+      .mob-due-col span {
+        font-size: 0.68rem;
+        font-weight: 600;
+        color: var(--ink-secondary);
+      }
+      .mob-due-col strong {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: 1.05rem;
+        color: var(--emerald);
+      }
+    }
+
+    /* Clean Print / PDF Stylesheet */
+    @media print {
+      @page {
+        size: letter landscape;
+        margin: 0.4in;
+      }
+      .card-sub { display: none !important; }
+      #sov-table { table-layout: fixed !important; width: 100% !important; }
+      #sov-table th, #sov-table td { width: auto !important; min-width: 0 !important; overflow: hidden; text-overflow: ellipsis; }
+      #sov-table th:nth-child(1), #sov-table td:nth-child(1) { width: 4% !important; }
+      #sov-table th:nth-child(2), #sov-table td:nth-child(2) { width: 22% !important; }
+      #sov-table th:nth-child(8), #sov-table td:nth-child(8) { width: 6% !important; }
+      #sov-table th:nth-child(10), #sov-table td:nth-child(10) { width: 5.5% !important; }
+      body {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        font-size: 9pt;
+      }
+      .topbar,
+      .hero,
+      .toolbar,
+      .pro-card,
+      .mobile-sticky-bar,
+      .toast,
+      .no-print,
+      .skip-link,
+      .table-footer-bar,
+      .row-actions,
+      th.col-actions,
+      td.col-actions,
+      .breakdown-card,
+      .scroll-hint,
+      .overview-grid {
+        display: none !important;
+      }
+      .print-doc-header {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-bottom: 1.5pt solid #0F172A;
+        padding-bottom: 8pt;
+        margin-bottom: 10pt;
+      }
+      .print-doc-header h1 {
+        margin: 0;
+        font-size: 14pt;
+        font-weight: 800;
+      }
+      .print-doc-sub {
+        font-size: 8pt;
+        color: #475569;
+        margin-top: 2pt;
+      }
+      .print-doc-meta {
+        text-align: right;
+        font-family: var(--font-mono);
+        font-size: 8.5pt;
+      }
+      .page-shell {
+        max-width: none;
+        padding: 0;
+      }
+      .card {
+        box-shadow: none !important;
+        border: 0.75pt solid #CBD5E1;
+        border-radius: 4pt;
+        margin-bottom: 10pt;
+        break-inside: avoid;
+      }
+      .card-head, .co-summary-bar {
+        padding: 6pt 10pt;
+        background: #F8FAFC !important;
+      }
+      .card-icon {
+        display: none !important;
+      }
+      .card-body {
+        padding: 8pt 10pt;
+      }
+      .meta-grid {
+        gap: 5pt 10pt;
+      }
+      .field-hint {
+        display: none !important;
+      }
+      .field input,
+      .ledger-table td input {
+        border: none !important;
+        padding: 1pt 0 !important;
+        background: transparent !important;
+        min-height: auto !important;
+        box-shadow: none !important;
+        font-size: 8.5pt;
+      }
+      .table-scroll {
+        overflow: visible !important;
+      }
+      table.ledger-table {
+        min-width: 0 !important;
+        font-size: 7.5pt;
+      }
+      .ledger-table th,
+      .ledger-table td {
+        padding: 3.5pt 3.5pt;
+      }
+      .split-grid {
+        grid-template-columns: 1.35fr 1fr;
+        gap: 10pt;
+      }
+      .summary-table td {
+        padding: 5pt 8pt;
+      }
+      footer.site-footer {
+        border-top: 1pt solid #0F172A;
+        font-size: 7.2pt;
+        padding-top: 6pt;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-workbench" class="skip-link">Skip to progress billing workbench</a>
+  <div id="sr-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <nav class="topbar" aria-label="Workspace navigation">
+    <div class="topbar-inner">
+      <div class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <path d="M14 17.5h7"></path>
+            <path d="M17.5 14v7"></path>
+          </svg>
+        </span>
+        <span class="brand-name">Mapline Ops</span>
+        <span class="brand-divider" aria-hidden="true">/</span>
+        <span class="brand-product">Progress Billing Workbench</span>
+      </div>
+      <div class="privacy-pill" id="save-indicator" aria-live="polite">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <path d="m9 12 2 2 4-4"></path>
+        </svg>
+        <span id="save-text">Saved locally in your browser &mdash; zero data sent to any server</span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-shell">
+    <!-- Print-only Contractor Document Header -->
+    <div class="print-doc-header" aria-hidden="true">
+      <div>
+        <h1>Application for Payment &amp; Schedule of Values</h1>
+        <div class="print-doc-sub">AIA-style Progress Billing Summary &bull; Prepared with Mapline Ops (Independent Calculation Tool)</div>
+      </div>
+      <div class="print-doc-meta">
+        <div>Application #: <strong id="print-app-no">3</strong></div>
+        <div>Period To: <strong id="print-period-to">&mdash;</strong></div>
+      </div>
+    </div>
+
+    <header class="hero">
+      <div class="hero-copy">
+        <h1>Progress Billing &amp; Retainage Calculator</h1>
+        <p>Build cent-exact AIA-style pay applications and schedules of values in minutes. Catch rounding drift, retainage mismatches, and over-billing before you send to your GC.</p>
+      </div>
+      <div class="toolbar no-print" role="toolbar" aria-label="Workbook actions">
+        <button type="button" class="btn btn-primary" id="btn-print">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+          Print / PDF
+        </button>
+        <button type="button" class="btn" id="btn-csv">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          Export CSV
+        </button>
+        <button type="button" class="btn" id="btn-json-save">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+          Save JSON
+        </button>
+        <button type="button" class="btn" id="btn-json-load">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          Load JSON
+        </button>
+        <input type="file" id="file-json-input" accept=".json,application/json" hidden aria-label="Upload JSON backup file">
+        <span class="toolbar-sep" aria-hidden="true"></span>
+        <button type="button" class="btn btn-ghost" id="btn-sample">Load Sample</button>
+        <button type="button" class="btn btn-danger" id="btn-clear">Clear</button>
+      </div>
+    </header>
+
+    <!-- KPI & Live Completion Ring Dashboard -->
+    <section class="overview-grid" aria-label="Draw summary metrics" aria-live="polite">
+      <div class="kpi-card ring-card">
+        <div class="ring-wrap" aria-hidden="true">
+          <svg class="ring-svg" viewBox="0 0 80 80">
+            <circle class="ring-track" cx="40" cy="40" r="33"></circle>
+            <circle class="ring-progress" id="completion-ring" cx="40" cy="40" r="33" stroke-dasharray="207.35" stroke-dashoffset="207.35"></circle>
+          </svg>
+          <div class="ring-center" id="ring-pct-text">0%</div>
+        </div>
+        <div class="ring-info">
+          <span class="kpi-label">Completed &amp; Stored</span>
+          <span class="kpi-value" id="kpi-completed">$0.00</span>
+          <span class="kpi-meta" id="kpi-contract-sub">of $0.00 contract to date</span>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-featured">
+        <div class="kpi-top">
+          <span class="kpi-label">Current Payment Due</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+          </span>
+        </div>
+        <span class="kpi-value" id="kpi-current-due">$0.00</span>
+        <span class="kpi-meta" id="kpi-prev-note">Less $0.00 prior certificates</span>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Total Retainage Held</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          </span>
+        </div>
+        <span class="kpi-value" id="kpi-retainage">$0.00</span>
+        <span class="kpi-meta" id="kpi-balance-note">Balance incl. ret.: $0.00</span>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Reconciliation Check</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+          </span>
+        </div>
+        <div><span class="status-badge pass" id="kpi-check-badge">ALL CHECKS PASS</span></div>
+        <span class="kpi-meta" id="kpi-check-detail">Summary matches continuation sheet</span>
+      </div>
+    </section>
+
+    <!-- Visual Contract Allocation Bar -->
+    <div class="breakdown-card no-print" aria-label="Contract billing breakdown">
+      <div class="breakdown-head">
+        <span class="breakdown-title">Contract Allocation to Date</span>
+        <div class="breakdown-legend">
+          <span class="legend-item"><span class="legend-dot seg-prev"></span><span>Prior Certified (<span class="legend-val" id="leg-prev">$0.00</span>)</span></span>
+          <span class="legend-item"><span class="legend-dot seg-due"></span><span>Current Due (<span class="legend-val" id="leg-due">$0.00</span>)</span></span>
+          <span class="legend-item"><span class="legend-dot seg-ret"></span><span>Retainage Held (<span class="legend-val" id="leg-ret">$0.00</span>)</span></span>
+          <span class="legend-item"><span class="legend-dot" style="background:#CBD5E1;"></span><span>Remaining Work (<span class="legend-val" id="leg-rem">$0.00</span>)</span></span>
+        </div>
+      </div>
+      <div class="bar-track" role="img" aria-label="Visual proportion of prior certified, current payment due, retainage held, and remaining contract balance">
+        <div class="bar-seg seg-prev" id="bar-prev" style="width:0%"></div>
+        <div class="bar-seg seg-due" id="bar-due" style="width:0%"></div>
+        <div class="bar-seg seg-ret" id="bar-ret" style="width:0%"></div>
+      </div>
+    </div>
+
+    <main id="main-workbench">
+      <!-- Section 1: Project & Draw Header -->
+      <section class="card" aria-labelledby="sec-header-title">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <span class="card-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"></path><path d="M5 21V7l8-4v18"></path><path d="M19 21V11l-6-4"></path><path d="M9 9v.01"></path><path d="M9 12v.01"></path><path d="M9 15v.01"></path><path d="M9 18v.01"></path></svg>
+            </span>
+            <h2 id="sec-header-title">Project &amp; Application Details</h2>
+          </div>
+          <span class="card-sub">Integer-cent arithmetic with half-up line rounding</span>
+        </div>
+        <div class="card-body">
+          <div class="meta-grid">
+            <div class="field col-6">
+              <label for="meta-project">Project Name</label>
+              <input type="text" id="meta-project" placeholder="e.g., Sonoran Medical Pavilion — Electrical">
+            </div>
+            <div class="field col-3">
+              <label for="meta-contractor">Subcontractor / Contractor</label>
+              <input type="text" id="meta-contractor" placeholder="e.g., Copper State Electrical LLC">
+            </div>
+            <div class="field col-3">
+              <label for="meta-owner">Owner / General Contractor</label>
+              <input type="text" id="meta-owner" placeholder="e.g., Red Rock Builders Inc.">
+            </div>
+
+            <div class="field col-4">
+              <label for="meta-app-no">Application #</label>
+              <input type="text" id="meta-app-no" placeholder="e.g., 3">
+            </div>
+            <div class="field col-4">
+              <label for="meta-period-to">Period To Date</label>
+              <input type="date" id="meta-period-to">
+            </div>
+            <div class="field col-4">
+              <label for="meta-contract-date">Contract Date</label>
+              <input type="date" id="meta-contract-date">
+            </div>
+
+            <div class="meta-divider" aria-hidden="true"></div>
+
+            <div class="field col-3">
+              <label for="meta-work-ret">Work Retainage (%)</label>
+              <input type="number" id="meta-work-ret" class="num-input" step="0.1" min="0" max="100" value="10" aria-describedby="hint-work-ret">
+              <span class="field-hint" id="hint-work-ret">Default for installed work</span>
+            </div>
+            <div class="field col-3">
+              <label for="meta-stored-ret">Stored Materials Ret. (%)</label>
+              <input type="number" id="meta-stored-ret" class="num-input" step="0.1" min="0" max="100" value="10" aria-describedby="hint-stored-ret">
+              <span class="field-hint" id="hint-stored-ret">Default for stored materials</span>
+            </div>
+            <div class="field col-3">
+              <label for="meta-orig-contract">Original Contract Sum ($)</label>
+              <input type="number" id="meta-orig-contract" class="num-input" step="0.01" min="0" aria-describedby="hint-orig-contract">
+              <span class="field-hint" id="hint-orig-contract">Summary Line 1 (checked vs. SOV)</span>
+            </div>
+            <div class="field col-3">
+              <label for="meta-prev-certs">Less Prior Certificates ($)</label>
+              <input type="number" id="meta-prev-certs" class="num-input" step="0.01" min="0" aria-describedby="hint-prev-certs">
+              <span class="field-hint" id="hint-prev-certs">Summary Line 7 (prior draw Line 6)</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Change Order Log -->
+      <section class="card" aria-labelledby="sec-co-title">
+        <details class="co-details" id="co-details" open>
+          <summary class="co-summary-bar" aria-label="Toggle Approved Change Order Log">
+            <div class="card-title-wrap">
+              <span class="card-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+              </span>
+              <h2 id="sec-co-title" style="margin:0; font-size:1.02rem; font-weight:700;">Approved Change Order Log</h2>
+              <svg class="co-chevron no-print" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
+            <div class="co-metrics" aria-live="polite">
+              <span>Additions: <strong id="co-add-total">$0.00</strong></span>
+              <span>Deductions: <strong id="co-ded-total">$0.00</strong></span>
+              <span>Net Change: <strong id="co-net-total">$0.00</strong></span>
+            </div>
+          </summary>
+          <div class="table-scroll">
+            <table class="ledger-table co-table" aria-label="Approved change orders">
+              <thead>
+                <tr>
+                  <th scope="col" style="width:92px;">CO #</th>
+                  <th scope="col">Description of Approved Change Order</th>
+                  <th scope="col" class="num" style="width:148px;">Additions ($)</th>
+                  <th scope="col" class="num" style="width:148px;">Deductions ($)</th>
+                  <th scope="col" class="col-actions no-print" style="width:68px; text-align:center;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="co-tbody"></tbody>
+            </table>
+          </div>
+          <div class="table-footer-bar no-print">
+            <span class="field-hint">Log executed change orders only. Include matching amounts in your Schedule of Values so Summary Line 3 reconciles.</span>
+            <button type="button" class="btn" id="btn-add-co">+ Add Change Order</button>
+          </div>
+        </details>
+      </section>
+
+      <!-- Section 3: Schedule of Values -->
+      <section class="card" aria-labelledby="sec-sov-title">
+        <div class="card-head">
+          <div class="card-title-wrap">
+            <span class="card-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line><line x1="9" y1="9" x2="9" y2="21"></line></svg>
+            </span>
+            <h2 id="sec-sov-title">Schedule of Values (Continuation Sheet)</h2>
+          </div>
+          <span class="card-sub">Shaded cells are editable &bull; Leave Ret. % blank for project default</span>
+        </div>
+        <div class="scroll-hint no-print">Swipe horizontally across the table to view all billing and retainage columns &rarr;</div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable Schedule of Values table">
+          <table class="ledger-table" id="sov-table" aria-label="Schedule of values continuation sheet">
+            <thead>
+              <tr>
+                <th scope="col" style="width:56px;">Item #</th>
+                <th scope="col" style="min-width:175px;">Description of Work</th>
+                <th scope="col" class="num" style="width:100px;">Scheduled ($)</th>
+                <th scope="col" class="num" style="width:98px;">Prev. App ($)</th>
+                <th scope="col" class="num" style="width:98px;">This Period ($)</th>
+                <th scope="col" class="num" style="width:96px;">Stored Mat. ($)</th>
+                <th scope="col" class="num" style="width:102px;">Total Comp.</th>
+                <th scope="col" class="num" style="width:64px;">% Comp.</th>
+                <th scope="col" class="num" style="width:98px;">Balance</th>
+                <th scope="col" class="num" style="width:58px;">Ret. %</th>
+                <th scope="col" class="num" style="width:90px;">Retainage</th>
+                <th scope="col" class="col-actions no-print" style="width:74px; text-align:center;">Row</th>
+              </tr>
+            </thead>
+            <tbody id="sov-tbody"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">TOTAL SCHEDULE OF VALUES</td>
+                <td class="num" id="tot-scheduled">$0.00</td>
+                <td class="num" id="tot-prev">$0.00</td>
+                <td class="num" id="tot-period">$0.00</td>
+                <td class="num" id="tot-stored">$0.00</td>
+                <td class="num" id="tot-completed">$0.00</td>
+                <td class="num" id="tot-pct">0.0%</td>
+                <td class="num" id="tot-balance">$0.00</td>
+                <td class="num">&mdash;</td>
+                <td class="num" id="tot-retainage">$0.00</td>
+                <td class="col-actions no-print"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <div class="table-footer-bar no-print">
+          <span class="field-hint">Keyboard: Tab moves across columns, Enter moves down to the next row. Lines over 100% highlight automatically.</span>
+          <button type="button" class="btn btn-primary" id="btn-add-row">+ Add Line Item</button>
+        </div>
+      </section>
+
+      <!-- Section 4 & 5: Application Summary & Cross-Check -->
+      <div class="split-grid" id="summary-section">
+        <section class="card" style="margin-bottom:0;" aria-labelledby="sec-summary-title">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <span class="card-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+              </span>
+              <h2 id="sec-summary-title">Application Summary Sheet</h2>
+            </div>
+            <span class="card-sub">Live auto-calculated</span>
+          </div>
+          <table class="summary-table" aria-label="Application for payment summary" aria-live="polite">
+            <tbody>
+              <tr>
+                <td class="line-no">1.</td>
+                <td class="line-label">Original Contract Sum</td>
+                <td class="line-val" id="sum-line1">$0.00</td>
+              </tr>
+              <tr>
+                <td class="line-no">2.</td>
+                <td class="line-label">Net Change by Change Orders</td>
+                <td class="line-val" id="sum-line2">$0.00</td>
+              </tr>
+              <tr>
+                <td class="line-no">3.</td>
+                <td class="line-label"><strong>Contract Sum to Date</strong><span class="line-sub">Line 1 &plusmn; Line 2</span></td>
+                <td class="line-val" id="sum-line3">$0.00</td>
+              </tr>
+              <tr>
+                <td class="line-no">4.</td>
+                <td class="line-label">Total Completed &amp; Stored to Date<span class="line-sub">Continuation Sheet Total</span></td>
+                <td class="line-val" id="sum-line4">$0.00</td>
+              </tr>
+              <tr>
+                <td class="line-no">5.</td>
+                <td class="line-label"><strong>Total Retainage</strong><span class="line-sub">Line 5a + Line 5b</span></td>
+                <td class="line-val" id="sum-line5">$0.00</td>
+              </tr>
+              <tr class="sub-row">
+                <td class="line-no">5a.</td>
+                <td class="line-label">Retainage on Completed Work</td>
+                <td class="line-val" id="sum-line5a">$0.00</td>
+              </tr>
+              <tr class="sub-row">
+                <td class="line-no">5b.</td>
+                <td class="line-label">Retainage on Stored Materials</td>
+                <td class="line-val" id="sum-line5b">$0.00</td>
+              </tr>
+              <tr>
+                <td class="line-no">6.</td>
+                <td class="line-label">Total Earned Less Retainage<span class="line-sub">Line 4 &minus; Line 5</span></td>
+                <td class="line-val" id="sum-line6">$0.00</td>
+              </tr>
+              <tr>
+                <td class="line-no">7.</td>
+                <td class="line-label">Less Previous Certificates for Payment<span class="line-sub">Prior Application Line 6</span></td>
+                <td class="line-val" id="sum-line7">$0.00</td>
+              </tr>
+              <tr class="total-row">
+                <td class="line-no">8.</td>
+                <td class="line-label">CURRENT PAYMENT DUE<span class="line-sub">Line 6 &minus; Line 7</span></td>
+                <td class="line-val" id="sum-line8">$0.00</td>
+              </tr>
+              <tr>
+                <td class="line-no">9.</td>
+                <td class="line-label">Balance to Finish, Including Retainage<span class="line-sub">Line 3 &minus; Line 6</span></td>
+                <td class="line-val" id="sum-line9">$0.00</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="card" style="margin-bottom:0;" aria-labelledby="sec-check-title">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <span class="card-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+              </span>
+              <h2 id="sec-check-title">Automated Cross-Check</h2>
+            </div>
+            <span class="status-badge pass" id="diag-badge" aria-live="polite">ALL CHECKS PASS</span>
+          </div>
+          <div class="card-body">
+            <ul class="diag-list" id="diag-list" aria-live="polite"></ul>
+          </div>
+        </section>
+      </div>
+
+      <!-- Pro Demand-Test Section -->
+      <section class="pro-card no-print" aria-labelledby="pro-heading">
+        <div>
+          <div class="pro-kicker">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            Mapline Ops Progress Billing Pro &mdash; Early Access
+          </div>
+          <h2 id="pro-heading">Roll Draw #1 into Draw #2 next month in one click</h2>
+          <p>This single-draw calculator stays free forever. If you submit monthly pay apps across multiple active GC jobs, join early access for the multi-draw Pro tier:</p>
+          <ul class="pro-list">
+            <li>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span><strong>Automatic draw rollover:</strong> carry prior completed work &amp; held retainage forward without copy-paste errors</span>
+            </li>
+            <li>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span><strong>Saved project templates:</strong> manage multiple active contracts with persistent change-order histories</span>
+            </li>
+            <li>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span><strong>Lien-waiver bundle checklist:</strong> track conditional and unconditional waiver readiness alongside each draw</span>
+            </li>
+          </ul>
+        </div>
+        <div class="pro-cta-panel">
+          <div class="pro-price">$19/mo <span>planned early-access tier</span></div>
+          <a class="btn btn-primary" id="btn-pro-mailto" href="mailto:maplineops@gmail.com?subject=Progress%20Billing%20Pro%20Early%20Access&amp;body=Hi%20Mapline%20Ops%2C%0A%0AI%27d%20like%20early%20access%20to%20Progress%20Billing%20Pro%20(%2419%2Fmo).%0A%0ACompany%20%2F%20Trade%3A%20%0AMonthly%20pay%20apps%20submitted%3A%20">Request Pro Early Access</a>
+          <div class="pro-email-fallback">
+            <span>maplineops@gmail.com</span>
+            <button type="button" class="icon-btn" id="btn-copy-email">Copy Email</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p><strong>Trademark &amp; Independence Notice:</strong> Mapline Ops is independent and is not affiliated with, endorsed by, or sponsored by the American Institute of Architects (AIA). AIA&reg;, G702&reg;, and G703&reg; are registered trademarks of the American Institute of Architects.</p>
+      <p><strong>Privacy &amp; Calculation Notice:</strong> Runs 100% locally in your browser. No project data is uploaded to any server. Educational calculation tool &mdash; verify all figures against your executed contract before submission.</p>
+    </footer>
+  </div>
+
+  <!-- Mobile Sticky Summary Bar -->
+  <div class="mobile-sticky-bar no-print" aria-label="Quick draw summary">
+    <div class="mob-due-col">
+      <span>Current Payment Due</span>
+      <strong id="mob-current-due">$0.00</strong>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span class="status-badge pass" id="mob-diag-badge">PASS</span>
+      <a href="#summary-section" class="btn">Summary</a>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "maplineops_progress_billing_v1";
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 33;
+
+      const ICONS = {
+        pass: '<svg class="diag-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>',
+        warn: '<svg class="diag-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>',
+        err: '<svg class="diag-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>',
+        dup: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>',
+        del: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>'
+      };
+
+      function parseDollarsToCents(val) {
+        if (val === null || val === undefined || val === "") return 0;
+        const cleaned = String(val).replace(/[$,\s]/g, "");
+        if (!cleaned) return 0;
+        const num = Number(cleaned);
+        if (!Number.isFinite(num)) return 0;
+        return Math.round(num * 100);
+      }
+
+      function centsToInputStr(cents) {
+        if (!Number.isFinite(cents)) return "0.00";
+        return (cents / 100).toFixed(2);
+      }
+
+      function formatCents(cents) {
+        const neg = cents < 0;
+        const abs = Math.abs(Math.round(cents));
+        const dollars = Math.floor(abs / 100);
+        const rem = abs % 100;
+        const dStr = dollars.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        const cStr = rem < 10 ? "0" + rem : "" + rem;
+        return (neg ? "-$" : "$") + dStr + "." + cStr;
+      }
+
+      function calcRetainageCents(amountCents, pct) {
+        const rate = Number(pct);
+        if (!Number.isFinite(rate) || rate === 0 || amountCents === 0) return 0;
+        const bps = Math.round(rate * 100);
+        const sign = amountCents < 0 ? -1 : 1;
+        const numerator = Math.abs(amountCents) * Math.abs(bps);
+        const rounded = Math.floor((numerator + 5000) / 10000);
+        return sign * (bps < 0 ? -rounded : rounded);
+      }
+
+      function parsePctOrNull(val) {
+        if (val === null || val === undefined || String(val).trim() === "") return null;
+        const n = Number(val);
+        return Number.isFinite(n) ? n : null;
+      }
+
+      function createSampleState() {
+        return {
+          meta: {
+            project: "Sonoran Medical Pavilion — Electrical Package",
+            contractor: "Copper State Electrical LLC",
+            owner: "Red Rock Commercial Builders",
+            appNo: "3",
+            periodTo: "2026-12-31",
+            contractDate: "2026-08-15",
+            workRetainagePct: 10,
+            storedRetainagePct: 10,
+            originalContractCents: 24500000,
+            prevCertsCents: 9810000
+          },
+          changeOrders: [
+            { id: "co-1", number: "CO-01", description: "Add emergency transfer switch & conduit run", additionsCents: 1850000, deductionsCents: 0 },
+            { id: "co-2", number: "CO-02", description: "Credit for owner-furnished lobby fixtures", additionsCents: 0, deductionsCents: 350000 }
+          ],
+          rows: [
+            { id: "r-1", itemNo: "01", description: "Mobilization, Submittals & Permits", scheduledCents: 1800000, prevCents: 1800000, periodCents: 0, storedCents: 0, retPctOverride: null },
+            { id: "r-2", itemNo: "02", description: "Underground Rough-In & Conduit", scheduledCents: 5200000, prevCents: 5200000, periodCents: 0, storedCents: 0, retPctOverride: null },
+            { id: "r-3", itemNo: "03", description: "Main Switchgear & Panelboards", scheduledCents: 6400000, prevCents: 2400000, periodCents: 1600000, storedCents: 1200000, retPctOverride: null },
+            { id: "r-4", itemNo: "04", description: "Interior Branch Rough-In (Levels 1-2)", scheduledCents: 5800000, prevCents: 1500000, periodCents: 2150000, storedCents: 0, retPctOverride: null },
+            { id: "r-5", itemNo: "05", description: "Lighting Fixtures, Controls & Trim", scheduledCents: 3800000, prevCents: 0, periodCents: 650000, storedCents: 450000, retPctOverride: null },
+            { id: "r-6", itemNo: "06", description: "Testing, Commissioning & Closeout", scheduledCents: 1500000, prevCents: 0, periodCents: 0, storedCents: 0, retPctOverride: null },
+            { id: "r-7", itemNo: "07", description: "CO-01 / CO-02 Net Approved Change Orders", scheduledCents: 1500000, prevCents: 0, periodCents: 925000, storedCents: 0, retPctOverride: null }
+          ]
+        };
+      }
+
+      function createEmptyState() {
+        return {
+          meta: {
+            project: "",
+            contractor: "",
+            owner: "",
+            appNo: "1",
+            periodTo: "",
+            contractDate: "",
+            workRetainagePct: 10,
+            storedRetainagePct: 10,
+            originalContractCents: 0,
+            prevCertsCents: 0
+          },
+          changeOrders: [],
+          rows: [
+            { id: "r-" + Date.now(), itemNo: "01", description: "", scheduledCents: 0, prevCents: 0, periodCents: 0, storedCents: 0, retPctOverride: null }
+          ]
+        };
+      }
+
+      function computeDraw(st) {
+        const defaultWorkRet = Number.isFinite(Number(st.meta.workRetainagePct)) ? Number(st.meta.workRetainagePct) : 0;
+        const defaultStoredRet = Number.isFinite(Number(st.meta.storedRetainagePct)) ? Number(st.meta.storedRetainagePct) : 0;
+
+        let coAdditionsCents = 0;
+        let coDeductionsCents = 0;
+        for (const co of st.changeOrders) {
+          coAdditionsCents += Math.round(co.additionsCents || 0);
+          coDeductionsCents += Math.round(co.deductionsCents || 0);
+        }
+        const netChangeOrdersCents = coAdditionsCents - coDeductionsCents;
+
+        const line1OriginalCents = Math.round(st.meta.originalContractCents || 0);
+        const line2NetCOCents = netChangeOrdersCents;
+        const line3ContractToDateCents = line1OriginalCents + line2NetCOCents;
+
+        let totScheduledCents = 0;
+        let totPrevCents = 0;
+        let totPeriodCents = 0;
+        let totStoredCents = 0;
+        let totCompletedStoredCents = 0;
+        let totBalanceToFinishCents = 0;
+        let totWorkRetCents = 0;
+        let totStoredRetCents = 0;
+        let totRetainageCents = 0;
+
+        const computedRows = st.rows.map((r) => {
+          const scheduled = Math.round(r.scheduledCents || 0);
+          const prev = Math.round(r.prevCents || 0);
+          const period = Math.round(r.periodCents || 0);
+          const stored = Math.round(r.storedCents || 0);
+          const totalWork = prev + period;
+          const totalCompleted = totalWork + stored;
+          const balance = scheduled - totalCompleted;
+          const pctComplete = scheduled > 0 ? (totalCompleted / scheduled) * 100 : (totalCompleted > 0 ? 999.9 : 0);
+
+          const hasOverride = r.retPctOverride !== null && r.retPctOverride !== undefined && r.retPctOverride !== "";
+          const effWorkRetPct = hasOverride ? Number(r.retPctOverride) : defaultWorkRet;
+          const effStoredRetPct = hasOverride ? Number(r.retPctOverride) : defaultStoredRet;
+
+          const workRet = calcRetainageCents(totalWork, effWorkRetPct);
+          const storedRet = calcRetainageCents(stored, effStoredRetPct);
+          const rowRet = workRet + storedRet;
+
+          const overbilled = (scheduled >= 0 && totalCompleted > scheduled) || (scheduled === 0 && totalCompleted > 0);
+          const negValue = scheduled < 0 || prev < 0 || period < 0 || stored < 0;
+
+          totScheduledCents += scheduled;
+          totPrevCents += prev;
+          totPeriodCents += period;
+          totStoredCents += stored;
+          totCompletedStoredCents += totalCompleted;
+          totBalanceToFinishCents += balance;
+          totWorkRetCents += workRet;
+          totStoredRetCents += storedRet;
+          totRetainageCents += rowRet;
+
+          return {
+            ...r,
+            totalCompleted,
+            pctComplete,
+            balance,
+            workRet,
+            storedRet,
+            rowRet,
+            overbilled,
+            negValue
+          };
+        });
+
+        const line4CompletedCents = totCompletedStoredCents;
+        const line5aWorkRetCents = totWorkRetCents;
+        const line5bStoredRetCents = totStoredRetCents;
+        const line5TotalRetCents = line5aWorkRetCents + line5bStoredRetCents;
+        const line6EarnedLessRetCents = line4CompletedCents - line5TotalRetCents;
+        const line7PrevCertsCents = Math.round(st.meta.prevCertsCents || 0);
+        const line8CurrentDueCents = line6EarnedLessRetCents - line7PrevCertsCents;
+        const line9BalanceInclRetCents = line3ContractToDateCents - line6EarnedLessRetCents;
+
+        const overallPct = line3ContractToDateCents > 0
+          ? (line4CompletedCents / line3ContractToDateCents) * 100
+          : 0;
+
+        const checks = [];
+        let errorCount = 0;
+        let warnCount = 0;
+
+        const sovDiff = line3ContractToDateCents - totScheduledCents;
+        if (sovDiff !== 0) {
+          errorCount++;
+          checks.push({
+            level: "err",
+            code: "SOV_MISMATCH",
+            title: "Contract Sum does not match Schedule of Values",
+            detail: "Summary Line 3 (" + formatCents(line3ContractToDateCents) + ") differs from SOV Scheduled Total (" + formatCents(totScheduledCents) + ") by " + formatCents(Math.abs(sovDiff)) + ".",
+            canSync: true
+          });
+        } else {
+          checks.push({
+            level: "pass",
+            code: "SOV_MATCH",
+            title: "Contract Sum matches Schedule of Values",
+            detail: "Summary Line 3 equals Continuation Sheet total to the cent (" + formatCents(totScheduledCents) + ")."
+          });
+        }
+
+        const expectedLine9 = totBalanceToFinishCents + line5TotalRetCents;
+        const reconOk = (line4CompletedCents === totCompletedStoredCents) &&
+                        (line5TotalRetCents === totRetainageCents) &&
+                        (sovDiff !== 0 || line9BalanceInclRetCents === expectedLine9);
+        if (reconOk && sovDiff === 0) {
+          checks.push({
+            level: "pass",
+            code: "CENT_RECON",
+            title: "Summary & Continuation totals reconcile to the cent",
+            detail: "Completed (" + formatCents(line4CompletedCents) + "), Retainage (" + formatCents(line5TotalRetCents) + "), and Balance Incl. Retainage (" + formatCents(line9BalanceInclRetCents) + ") match."
+          });
+        }
+
+        const overRows = computedRows.filter((r) => r.overbilled);
+        if (overRows.length > 0) {
+          errorCount++;
+          const names = overRows.map((r) => "Item " + (r.itemNo || "?") + " (+" + formatCents(r.totalCompleted - r.scheduledCents) + ")").join(", ");
+          checks.push({
+            level: "err",
+            code: "OVERBILLED",
+            title: overRows.length + " line item(s) exceed 100% of Scheduled Value",
+            detail: "Over-billed lines: " + names + ". Adjust billing or add an approved Change Order."
+          });
+        } else {
+          checks.push({
+            level: "pass",
+            code: "NO_OVERBILL",
+            title: "No over-billed line items",
+            detail: "Every Schedule of Values line is at or below 100% of scheduled value."
+          });
+        }
+
+        if (line8CurrentDueCents < 0) {
+          warnCount++;
+          checks.push({
+            level: "warn",
+            code: "NEG_DUE",
+            title: "Negative Current Payment Due (Credit Draw)",
+            detail: "Line 8 is " + formatCents(line8CurrentDueCents) + ". Confirm Previous Certificates (Line 7) or deduction change orders."
+          });
+        }
+
+        const negRows = computedRows.filter((r) => r.negValue);
+        if (negRows.length > 0) {
+          warnCount++;
+          checks.push({
+            level: "warn",
+            code: "NEG_CELL",
+            title: "Negative dollar entry in Schedule of Values",
+            detail: "Confirm whether a negative adjustment or credit line item is intended."
+          });
+        }
+
+        if (defaultWorkRet < 0 || defaultWorkRet > 100 || defaultStoredRet < 0 || defaultStoredRet > 100) {
+          errorCount++;
+          checks.push({
+            level: "err",
+            code: "BAD_RET",
+            title: "Retainage percentage out of range (0%–100%)",
+            detail: "Check Work Retainage and Stored Materials Retainage rates in Project Details."
+          });
+        }
+
+        const missing = [];
+        if (!st.meta.project.trim()) missing.push("Project Name");
+        if (!st.meta.contractor.trim()) missing.push("Contractor");
+        if (!st.meta.owner.trim()) missing.push("Owner / GC");
+        if (!String(st.meta.appNo || "").trim()) missing.push("Application #");
+        if (!st.meta.periodTo.trim()) missing.push("Period To Date");
+        if (missing.length > 0) {
+          warnCount++;
+          checks.push({
+            level: "warn",
+            code: "MISSING_META",
+            title: "Missing header field(s) before submission",
+            detail: "Fill in: " + missing.join(", ") + "."
+          });
+        }
+
+        return {
+          coAdditionsCents,
+          coDeductionsCents,
+          netChangeOrdersCents,
+          computedRows,
+          totals: {
+            scheduledCents: totScheduledCents,
+            prevCents: totPrevCents,
+            periodCents: totPeriodCents,
+            storedCents: totStoredCents,
+            completedCents: totCompletedStoredCents,
+            pctComplete: totScheduledCents > 0 ? (totCompletedStoredCents / totScheduledCents) * 100 : 0,
+            balanceCents: totBalanceToFinishCents,
+            retainageCents: totRetainageCents
+          },
+          summary: {
+            line1OriginalCents,
+            line2NetCOCents,
+            line3ContractToDateCents,
+            line4CompletedCents,
+            line5aWorkRetCents,
+            line5bStoredRetCents,
+            line5TotalRetCents,
+            line6EarnedLessRetCents,
+            line7PrevCertsCents,
+            line8CurrentDueCents,
+            line9BalanceInclRetCents,
+            overallPct
+          },
+          checks,
+          errorCount,
+          warnCount
+        };
+      }
+
+      window.__PB_ENGINE__ = {
+        parseDollarsToCents,
+        calcRetainageCents,
+        formatCents,
+        computeDraw,
+        createSampleState
+      };
+
+      let state = loadState();
+      let toastTimer = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.meta && Array.isArray(parsed.rows)) {
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return createSampleState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, "0");
+          const mm = String(now.getMinutes()).padStart(2, "0");
+          document.getElementById("save-text").textContent =
+            "Saved locally at " + hh + ":" + mm + " — zero data sent to any server";
+        } catch (e) {
+          document.getElementById("save-text").textContent =
+            "Local storage unavailable — use Save JSON to back up";
+        }
+      }
+
+      function announce(msg) {
+        const sr = document.getElementById("sr-status");
+        if (sr) sr.textContent = msg;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("visible");
+        announce(msg);
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("visible"), 2600);
+      }
+
+      const els = {
+        project: document.getElementById("meta-project"),
+        contractor: document.getElementById("meta-contractor"),
+        owner: document.getElementById("meta-owner"),
+        appNo: document.getElementById("meta-app-no"),
+        periodTo: document.getElementById("meta-period-to"),
+        contractDate: document.getElementById("meta-contract-date"),
+        workRet: document.getElementById("meta-work-ret"),
+        storedRet: document.getElementById("meta-stored-ret"),
+        origContract: document.getElementById("meta-orig-contract"),
+        prevCerts: document.getElementById("meta-prev-certs"),
+        coTbody: document.getElementById("co-tbody"),
+        sovTbody: document.getElementById("sov-tbody")
+      };
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function escapeAttr(str) {
+        return escapeHtml(str).replace(/'/g, "&#39;");
+      }
+
+      function syncMetaInputsFromState() {
+        els.project.value = state.meta.project || "";
+        els.contractor.value = state.meta.contractor || "";
+        els.owner.value = state.meta.owner || "";
+        els.appNo.value = state.meta.appNo || "";
+        els.periodTo.value = state.meta.periodTo || "";
+        els.contractDate.value = state.meta.contractDate || "";
+        els.workRet.value = state.meta.workRetainagePct;
+        els.storedRet.value = state.meta.storedRetainagePct;
+        els.origContract.value = centsToInputStr(state.meta.originalContractCents);
+        els.prevCerts.value = centsToInputStr(state.meta.prevCertsCents);
+      }
+
+      function renderChangeOrders() {
+        els.coTbody.innerHTML = "";
+        if (state.changeOrders.length === 0) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = '<td colspan="5" style="text-align:center; color:var(--ink-muted); padding:16px;">No approved change orders logged. Click &ldquo;+ Add Change Order&rdquo; to record additions or deductions.</td>';
+          els.coTbody.appendChild(tr);
+          return;
+        }
+        state.changeOrders.forEach((co, idx) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML =
+            '<td><input type="text" data-co-idx="' + idx + '" data-co-field="number" aria-label="Change order number row ' + (idx + 1) + '" value="' + escapeAttr(co.number) + '"></td>' +
+            '<td><input type="text" data-co-idx="' + idx + '" data-co-field="description" aria-label="Change order description row ' + (idx + 1) + '" value="' + escapeAttr(co.description) + '"></td>' +
+            '<td class="num"><input type="number" step="0.01" min="0" data-co-idx="' + idx + '" data-co-field="additionsCents" aria-label="Change order additions row ' + (idx + 1) + '" value="' + centsToInputStr(co.additionsCents) + '"></td>' +
+            '<td class="num"><input type="number" step="0.01" min="0" data-co-idx="' + idx + '" data-co-field="deductionsCents" aria-label="Change order deductions row ' + (idx + 1) + '" value="' + centsToInputStr(co.deductionsCents) + '"></td>' +
+            '<td class="col-actions no-print"><div class="row-actions"><button type="button" class="icon-btn del" data-co-del="' + idx + '" title="Delete change order" aria-label="Delete change order ' + escapeAttr(co.number || (idx + 1)) + '">' + ICONS.del + '</button></div></td>';
+          els.coTbody.appendChild(tr);
+        });
+      }
+
+      function renderSovRows() {
+        els.sovTbody.innerHTML = "";
+        state.rows.forEach((r, idx) => {
+          const tr = document.createElement("tr");
+          tr.dataset.rowIdx = String(idx);
+          const retOverrideVal = (r.retPctOverride === null || r.retPctOverride === undefined) ? "" : String(r.retPctOverride);
+          tr.innerHTML =
+            '<td><input type="text" data-row-idx="' + idx + '" data-field="itemNo" aria-label="Item number row ' + (idx + 1) + '" value="' + escapeAttr(r.itemNo) + '"></td>' +
+            '<td><input type="text" data-row-idx="' + idx + '" data-field="description" aria-label="Work description row ' + (idx + 1) + '" value="' + escapeAttr(r.description) + '"></td>' +
+            '<td class="num"><input type="number" step="0.01" data-row-idx="' + idx + '" data-field="scheduledCents" aria-label="Scheduled value row ' + (idx + 1) + '" value="' + centsToInputStr(r.scheduledCents) + '"></td>' +
+            '<td class="num"><input type="number" step="0.01" data-row-idx="' + idx + '" data-field="prevCents" aria-label="Work from previous application row ' + (idx + 1) + '" value="' + centsToInputStr(r.prevCents) + '"></td>' +
+            '<td class="num"><input type="number" step="0.01" data-row-idx="' + idx + '" data-field="periodCents" aria-label="Work this period row ' + (idx + 1) + '" value="' + centsToInputStr(r.periodCents) + '"></td>' +
+            '<td class="num"><input type="number" step="0.01" data-row-idx="' + idx + '" data-field="storedCents" aria-label="Materials presently stored row ' + (idx + 1) + '" value="' + centsToInputStr(r.storedCents) + '"></td>' +
+            '<td class="num calc-cell" data-calc="totalCompleted">$0.00</td>' +
+            '<td class="num calc-cell" data-calc="pctComplete">0.0%</td>' +
+            '<td class="num calc-cell" data-calc="balance">$0.00</td>' +
+            '<td class="num"><input type="number" step="0.1" min="0" max="100" placeholder="' + escapeAttr(String(state.meta.workRetainagePct)) + '%" data-row-idx="' + idx + '" data-field="retPctOverride" aria-label="Retainage override percent row ' + (idx + 1) + '" value="' + escapeAttr(retOverrideVal) + '"></td>' +
+            '<td class="num calc-cell" data-calc="rowRet">$0.00</td>' +
+            '<td class="col-actions no-print"><div class="row-actions">' +
+              '<button type="button" class="icon-btn" data-row-dup="' + idx + '" title="Duplicate row" aria-label="Duplicate row ' + (idx + 1) + '">' + ICONS.dup + '</button>' +
+              '<button type="button" class="icon-btn del" data-row-del="' + idx + '" title="Delete row" aria-label="Delete row ' + (idx + 1) + '">' + ICONS.del + '</button>' +
+            '</div></td>';
+          els.sovTbody.appendChild(tr);
+        });
+      }
+
+      function updateComputedDisplays() {
+        const res = computeDraw(state);
+        const s = res.summary;
+
+        // Sync print-only header
+        document.getElementById("print-app-no").textContent = state.meta.appNo || "—";
+        document.getElementById("print-period-to").textContent = state.meta.periodTo || "—";
+
+        document.getElementById("co-add-total").textContent = formatCents(res.coAdditionsCents);
+        document.getElementById("co-ded-total").textContent = formatCents(res.coDeductionsCents);
+        document.getElementById("co-net-total").textContent = formatCents(res.netChangeOrdersCents);
+
+        const trs = els.sovTbody.querySelectorAll("tr");
+        res.computedRows.forEach((cr, idx) => {
+          const tr = trs[idx];
+          if (!tr) return;
+          tr.classList.toggle("row-overbilled", cr.overbilled);
+          tr.querySelector('[data-calc="totalCompleted"]').textContent = formatCents(cr.totalCompleted);
+          tr.querySelector('[data-calc="pctComplete"]').textContent = cr.pctComplete >= 999 ? ">999%" : cr.pctComplete.toFixed(1) + "%";
+          tr.querySelector('[data-calc="balance"]').textContent = formatCents(cr.balance);
+          tr.querySelector('[data-calc="rowRet"]').textContent = formatCents(cr.rowRet);
+        });
+
+        document.getElementById("tot-scheduled").textContent = formatCents(res.totals.scheduledCents);
+        document.getElementById("tot-prev").textContent = formatCents(res.totals.prevCents);
+        document.getElementById("tot-period").textContent = formatCents(res.totals.periodCents);
+        document.getElementById("tot-stored").textContent = formatCents(res.totals.storedCents);
+        document.getElementById("tot-completed").textContent = formatCents(res.totals.completedCents);
+        document.getElementById("tot-pct").textContent = res.totals.pctComplete.toFixed(1) + "%";
+        document.getElementById("tot-balance").textContent = formatCents(res.totals.balanceCents);
+        document.getElementById("tot-retainage").textContent = formatCents(res.totals.retainageCents);
+
+        document.getElementById("sum-line1").textContent = formatCents(s.line1OriginalCents);
+        document.getElementById("sum-line2").textContent = formatCents(s.line2NetCOCents);
+        document.getElementById("sum-line3").textContent = formatCents(s.line3ContractToDateCents);
+        document.getElementById("sum-line4").textContent = formatCents(s.line4CompletedCents);
+        document.getElementById("sum-line5").textContent = formatCents(s.line5TotalRetCents);
+        document.getElementById("sum-line5a").textContent = formatCents(s.line5aWorkRetCents);
+        document.getElementById("sum-line5b").textContent = formatCents(s.line5bStoredRetCents);
+        document.getElementById("sum-line6").textContent = formatCents(s.line6EarnedLessRetCents);
+        document.getElementById("sum-line7").textContent = formatCents(s.line7PrevCertsCents);
+        document.getElementById("sum-line8").textContent = formatCents(s.line8CurrentDueCents);
+        document.getElementById("sum-line9").textContent = formatCents(s.line9BalanceInclRetCents);
+
+        const clampedPct = Math.max(0, Math.min(100, s.overallPct));
+        const ringEl = document.getElementById("completion-ring");
+        ringEl.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - clampedPct / 100));
+        ringEl.style.stroke = s.overallPct > 100 ? "var(--crimson)" : "var(--emerald)";
+        document.getElementById("ring-pct-text").textContent = Math.round(s.overallPct) + "%";
+
+        document.getElementById("kpi-completed").textContent = formatCents(s.line4CompletedCents);
+        document.getElementById("kpi-contract-sub").textContent = "of " + formatCents(s.line3ContractToDateCents) + " contract to date";
+        document.getElementById("kpi-current-due").textContent = formatCents(s.line8CurrentDueCents);
+        document.getElementById("kpi-prev-note").textContent = "Less " + formatCents(s.line7PrevCertsCents) + " prior certificates";
+        document.getElementById("kpi-retainage").textContent = formatCents(s.line5TotalRetCents);
+        document.getElementById("kpi-balance-note").textContent = "Balance incl. ret.: " + formatCents(s.line9BalanceInclRetCents);
+        document.getElementById("mob-current-due").textContent = formatCents(s.line8CurrentDueCents);
+
+        const denom = Math.max(1, s.line3ContractToDateCents);
+        const prevW = Math.max(0, Math.min(100, (s.line7PrevCertsCents / denom) * 100));
+        const dueW = Math.max(0, Math.min(100 - prevW, (Math.max(0, s.line8CurrentDueCents) / denom) * 100));
+        const retW = Math.max(0, Math.min(100 - prevW - dueW, (Math.max(0, s.line5TotalRetCents) / denom) * 100));
+        const remCents = Math.max(0, s.line3ContractToDateCents - s.line4CompletedCents);
+
+        document.getElementById("bar-prev").style.width = prevW.toFixed(2) + "%";
+        document.getElementById("bar-due").style.width = dueW.toFixed(2) + "%";
+        document.getElementById("bar-ret").style.width = retW.toFixed(2) + "%";
+        document.getElementById("leg-prev").textContent = formatCents(s.line7PrevCertsCents);
+        document.getElementById("leg-due").textContent = formatCents(s.line8CurrentDueCents);
+        document.getElementById("leg-ret").textContent = formatCents(s.line5TotalRetCents);
+        document.getElementById("leg-rem").textContent = formatCents(remCents);
+
+        const kpiBadge = document.getElementById("kpi-check-badge");
+        const kpiDetail = document.getElementById("kpi-check-detail");
+        const diagBadge = document.getElementById("diag-badge");
+        const mobBadge = document.getElementById("mob-diag-badge");
+
+        if (res.errorCount > 0) {
+          const label = res.errorCount + " ERROR" + (res.errorCount > 1 ? "S" : "");
+          kpiBadge.className = "status-badge err";
+          kpiBadge.textContent = label;
+          kpiDetail.textContent = "Resolve discrepancies before submitting";
+          diagBadge.className = "status-badge err";
+          diagBadge.textContent = label;
+          mobBadge.className = "status-badge err";
+          mobBadge.textContent = res.errorCount + " ERR";
+        } else if (res.warnCount > 0) {
+          const label = res.warnCount + " WARNING" + (res.warnCount > 1 ? "S" : "");
+          kpiBadge.className = "status-badge warn";
+          kpiBadge.textContent = label;
+          kpiDetail.textContent = "Math reconciles; review advisory items";
+          diagBadge.className = "status-badge warn";
+          diagBadge.textContent = label;
+          mobBadge.className = "status-badge warn";
+          mobBadge.textContent = res.warnCount + " WARN";
+        } else {
+          kpiBadge.className = "status-badge pass";
+          kpiBadge.textContent = "ALL CHECKS PASS";
+          kpiDetail.textContent = "Summary matches continuation sheet";
+          diagBadge.className = "status-badge pass";
+          diagBadge.textContent = "ALL CHECKS PASS";
+          mobBadge.className = "status-badge pass";
+          mobBadge.textContent = "PASS";
+        }
+
+        const diagList = document.getElementById("diag-list");
+        diagList.innerHTML = "";
+        res.checks.forEach((chk) => {
+          const li = document.createElement("li");
+          li.className = "diag-item " + chk.level;
+          let actionHtml = "";
+          if (chk.canSync) {
+            const impliedOrig = res.totals.scheduledCents - res.summary.line2NetCOCents;
+            actionHtml = '<div class="diag-action no-print"><button type="button" class="btn" id="btn-sync-orig" data-target-orig="' + impliedOrig + '">Sync Original Contract Sum to ' + formatCents(impliedOrig) + '</button></div>';
+          }
+          li.innerHTML =
+            ICONS[chk.level] +
+            '<div><div class="diag-title">' + escapeHtml(chk.title) + '</div>' +
+            '<div class="diag-detail">' + escapeHtml(chk.detail) + '</div>' +
+            actionHtml + '</div>';
+          diagList.appendChild(li);
+        });
+
+        const syncBtn = document.getElementById("btn-sync-orig");
+        if (syncBtn) {
+          syncBtn.addEventListener("click", () => {
+            state.meta.originalContractCents = Number(syncBtn.dataset.targetOrig);
+            els.origContract.value = centsToInputStr(state.meta.originalContractCents);
+            saveState();
+            updateComputedDisplays();
+            showToast("Original Contract Sum synced to Schedule of Values");
+          });
+        }
+      }
+
+      function renderAll() {
+        syncMetaInputsFromState();
+        renderChangeOrders();
+        renderSovRows();
+        updateComputedDisplays();
+      }
+
+      function bindMetaInput(el, key, isCents, isFloat) {
+        el.addEventListener("input", () => {
+          if (isCents) {
+            state.meta[key] = parseDollarsToCents(el.value);
+          } else if (isFloat) {
+            state.meta[key] = el.value === "" ? 0 : Number(el.value);
+            if (key === "workRetainagePct") {
+              els.sovTbody.querySelectorAll('input[data-field="retPctOverride"]').forEach((inp) => {
+                inp.placeholder = state.meta.workRetainagePct + "%";
+              });
+            }
+          } else {
+            state.meta[key] = el.value;
+          }
+          saveState();
+          updateComputedDisplays();
+        });
+        if (isCents) {
+          el.addEventListener("blur", () => {
+            el.value = centsToInputStr(state.meta[key]);
+          });
+        }
+      }
+
+      bindMetaInput(els.project, "project", false, false);
+      bindMetaInput(els.contractor, "contractor", false, false);
+      bindMetaInput(els.owner, "owner", false, false);
+      bindMetaInput(els.appNo, "appNo", false, false);
+      bindMetaInput(els.periodTo, "periodTo", false, false);
+      bindMetaInput(els.contractDate, "contractDate", false, false);
+      bindMetaInput(els.workRet, "workRetainagePct", false, true);
+      bindMetaInput(els.storedRet, "storedRetainagePct", false, true);
+      bindMetaInput(els.origContract, "originalContractCents", true, false);
+      bindMetaInput(els.prevCerts, "prevCertsCents", true, false);
+
+      // Keyboard vertical navigation (Enter moves down same column; Escape blurs)
+      function handleTableKeydown(e, idxAttr, fieldAttr, tbody) {
+        if (e.key === "Escape" && e.target.tagName === "INPUT") {
+          e.target.blur();
+          return;
+        }
+        if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.dataset[fieldAttr]) {
+          e.preventDefault();
+          const curIdx = Number(e.target.dataset[idxAttr]);
+          const field = e.target.dataset[fieldAttr];
+          const nextIdx = e.shiftKey ? curIdx - 1 : curIdx + 1;
+          const nextSel = 'input[data-' + (idxAttr === "rowIdx" ? "row-idx" : "co-idx") + '="' + nextIdx + '"][data-' + (fieldAttr === "field" ? "field" : "co-field") + '="' + field + '"]';
+          const nextInput = tbody.querySelector(nextSel);
+          if (nextInput) {
+            nextInput.focus();
+            if (nextInput.select) nextInput.select();
+          }
+        }
+      }
+
+      els.coTbody.addEventListener("keydown", (e) => handleTableKeydown(e, "coIdx", "coField", els.coTbody));
+      els.sovTbody.addEventListener("keydown", (e) => handleTableKeydown(e, "rowIdx", "field", els.sovTbody));
+
+      els.coTbody.addEventListener("input", (e) => {
+        const target = e.target;
+        if (!target.dataset.coField) return;
+        const idx = Number(target.dataset.coIdx);
+        const field = target.dataset.coField;
+        if (!state.changeOrders[idx]) return;
+        if (field === "additionsCents" || field === "deductionsCents") {
+          state.changeOrders[idx][field] = parseDollarsToCents(target.value);
+        } else {
+          state.changeOrders[idx][field] = target.value;
+        }
+        saveState();
+        updateComputedDisplays();
+      });
+
+      els.coTbody.addEventListener("focusout", (e) => {
+        const target = e.target;
+        if (target.dataset.coField === "additionsCents" || target.dataset.coField === "deductionsCents") {
+          const idx = Number(target.dataset.coIdx);
+          if (state.changeOrders[idx]) {
+            target.value = centsToInputStr(state.changeOrders[idx][target.dataset.coField]);
+          }
+        }
+      });
+
+      els.coTbody.addEventListener("click", (e) => {
+        const delBtn = e.target.closest("[data-co-del]");
+        if (!delBtn) return;
+        state.changeOrders.splice(Number(delBtn.dataset.coDel), 1);
+        saveState();
+        renderChangeOrders();
+        updateComputedDisplays();
+        showToast("Change order removed");
+      });
+
+      document.getElementById("btn-add-co").addEventListener("click", () => {
+        const nextNum = String(state.changeOrders.length + 1).padStart(2, "0");
+        state.changeOrders.push({
+          id: "co-" + Date.now(),
+          number: "CO-" + nextNum,
+          description: "",
+          additionsCents: 0,
+          deductionsCents: 0
+        });
+        saveState();
+        renderChangeOrders();
+        updateComputedDisplays();
+        const lastDesc = els.coTbody.querySelector('tr:last-child input[data-co-field="description"]');
+        if (lastDesc) lastDesc.focus();
+      });
+
+      els.sovTbody.addEventListener("input", (e) => {
+        const target = e.target;
+        if (!target.dataset.field) return;
+        const idx = Number(target.dataset.rowIdx);
+        const field = target.dataset.field;
+        const row = state.rows[idx];
+        if (!row) return;
+        if (field === "itemNo" || field === "description") {
+          row[field] = target.value;
+        } else if (field === "retPctOverride") {
+          row.retPctOverride = parsePctOrNull(target.value);
+        } else {
+          row[field] = parseDollarsToCents(target.value);
+        }
+        saveState();
+        updateComputedDisplays();
+      });
+
+      els.sovTbody.addEventListener("focusout", (e) => {
+        const target = e.target;
+        const field = target.dataset.field;
+        if (field === "scheduledCents" || field === "prevCents" || field === "periodCents" || field === "storedCents") {
+          const idx = Number(target.dataset.rowIdx);
+          if (state.rows[idx]) {
+            target.value = centsToInputStr(state.rows[idx][field]);
+          }
+        }
+      });
+
+      els.sovTbody.addEventListener("click", (e) => {
+        const dupBtn = e.target.closest("[data-row-dup]");
+        if (dupBtn) {
+          const idx = Number(dupBtn.dataset.rowDup);
+          const copy = {
+            ...state.rows[idx],
+            id: "r-" + Date.now(),
+            itemNo: String(state.rows.length + 1).padStart(2, "0")
+          };
+          state.rows.splice(idx + 1, 0, copy);
+          saveState();
+          renderSovRows();
+          updateComputedDisplays();
+          showToast("Line item duplicated");
+          return;
+        }
+        const delBtn = e.target.closest("[data-row-del]");
+        if (delBtn) {
+          const idx = Number(delBtn.dataset.rowDel);
+          if (state.rows.length <= 1) {
+            state.rows[0] = { id: "r-" + Date.now(), itemNo: "01", description: "", scheduledCents: 0, prevCents: 0, periodCents: 0, storedCents: 0, retPctOverride: null };
+          } else {
+            state.rows.splice(idx, 1);
+          }
+          saveState();
+          renderSovRows();
+          updateComputedDisplays();
+          showToast("Line item deleted");
+        }
+      });
+
+      document.getElementById("btn-add-row").addEventListener("click", () => {
+        const nextNo = String(state.rows.length + 1).padStart(2, "0");
+        state.rows.push({
+          id: "r-" + Date.now(),
+          itemNo: nextNo,
+          description: "",
+          scheduledCents: 0,
+          prevCents: 0,
+          periodCents: 0,
+          storedCents: 0,
+          retPctOverride: null
+        });
+        saveState();
+        renderSovRows();
+        updateComputedDisplays();
+        const lastInput = els.sovTbody.querySelector('tr:last-child input[data-field="description"]');
+        if (lastInput) lastInput.focus();
+      });
+
+      document.getElementById("btn-print").addEventListener("click", () => window.print());
+
+      function csvCell(val) {
+        const s = String(val ?? "");
+        if (/[",\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+        return s;
+      }
+
+      document.getElementById("btn-csv").addEventListener("click", () => {
+        const res = computeDraw(state);
+        const lines = [];
+        lines.push(["Item #", "Description of Work", "Scheduled Value", "Work Prev App", "Work This Period", "Materials Stored", "Total Completed & Stored", "% Complete", "Balance to Finish", "Retainage"].map(csvCell).join(","));
+        res.computedRows.forEach((r) => {
+          lines.push([
+            r.itemNo,
+            r.description,
+            centsToInputStr(r.scheduledCents),
+            centsToInputStr(r.prevCents),
+            centsToInputStr(r.periodCents),
+            centsToInputStr(r.storedCents),
+            centsToInputStr(r.totalCompleted),
+            r.pctComplete.toFixed(1) + "%",
+            centsToInputStr(r.balance),
+            centsToInputStr(r.rowRet)
+          ].map(csvCell).join(","));
+        });
+        lines.push([
+          "TOTAL",
+          "",
+          centsToInputStr(res.totals.scheduledCents),
+          centsToInputStr(res.totals.prevCents),
+          centsToInputStr(res.totals.periodCents),
+          centsToInputStr(res.totals.storedCents),
+          centsToInputStr(res.totals.completedCents),
+          res.totals.pctComplete.toFixed(1) + "%",
+          centsToInputStr(res.totals.balanceCents),
+          centsToInputStr(res.totals.retainageCents)
+        ].map(csvCell).join(","));
+
+        const blob = new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        const slug = (state.meta.project || "progress-billing").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        a.download = slug + "-app-" + (state.meta.appNo || "1") + "-sov.csv";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("Schedule of Values CSV exported");
+      });
+
+      document.getElementById("btn-json-save").addEventListener("click", () => {
+        const payload = JSON.stringify({ schema: "maplineops-progress-billing-v1", exportedAt: new Date().toISOString(), state }, null, 2);
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        const slug = (state.meta.project || "progress-billing").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        a.download = slug + "-app-" + (state.meta.appNo || "1") + ".json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("JSON backup downloaded");
+      });
+
+      const fileInput = document.getElementById("file-json-input");
+      document.getElementById("btn-json-load").addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            const nextState = parsed.state || parsed;
+            if (!nextState || !nextState.meta || !Array.isArray(nextState.rows)) {
+              throw new Error("Invalid backup structure");
+            }
+            state = nextState;
+            saveState();
+            renderAll();
+            showToast("JSON backup loaded");
+          } catch (err) {
+            showToast("Could not load JSON: invalid file format");
+          }
+          fileInput.value = "";
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById("btn-sample").addEventListener("click", () => {
+        state = createSampleState();
+        saveState();
+        renderAll();
+        showToast("Sample subcontractor draw loaded");
+      });
+
+      document.getElementById("btn-clear").addEventListener("click", () => {
+        state = createEmptyState();
+        saveState();
+        renderAll();
+        showToast("Workbook cleared");
+      });
+
+      document.getElementById("btn-copy-email").addEventListener("click", () => {
+        const email = "maplineops@gmail.com";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(email).then(() => showToast("Copied maplineops@gmail.com"));
+        } else {
+          showToast("Email: maplineops@gmail.com");
+        }
+      });
+
+      renderAll();
+      saveState();
+    })();
+  </script>
+</body>
+</html>
