@@ -5,9 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Progress Billing &amp; Retainage Calculator — AIA-Style Pay App Workbench | Mapline Ops</title>
   <meta name="description" content="Free browser-local AIA-style progress billing, schedule of values, and retainage calculator for subcontractors and general contractors. Cent-exact math, automated cross-checks, CSV/JSON backup, and print-ready PDF.">
+  <link rel="canonical" href="https://maplineops-progress-billing.pages.dev/">
+  <meta property="og:url" content="https://maplineops-progress-billing.pages.dev/">
   <meta property="og:title" content="Progress Billing &amp; Retainage Calculator — Mapline Ops">
   <meta property="og:description" content="Modern client-side AIA-style progress billing &amp; schedule of values workbench with cent-exact retainage math and automated reconciliation checks.">
   <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23047857'/%3E%3Crect x='7' y='7' width='7' height='7' rx='1.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Crect x='18' y='7' width='7' height='7' rx='1.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Crect x='7' y='18' width='7' height='7' rx='1.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M18 21.5h7M21.5 18v7' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -164,6 +167,57 @@
     }
     .privacy-pill svg {
       flex-shrink: 0;
+    }
+    .topbar-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .topbar-nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      min-height: 36px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .topbar-nav-link:hover {
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+    .topbar-nav-link:focus-visible {
+      outline: 2px solid var(--emerald);
+      outline-offset: 2px;
+    }
+    .footer-guides-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .footer-guides-nav a {
+      color: var(--ink-secondary);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+    .footer-guides-nav a:hover {
+      color: var(--emerald);
+      text-decoration: underline;
+    }
+    .footer-guides-nav a:focus-visible {
+      outline: 2px solid var(--emerald);
+      outline-offset: 2px;
+      border-radius: 4px;
     }
 
     /* Main Container */
@@ -1233,7 +1287,7 @@
         padding-bottom: 8pt;
         margin-bottom: 10pt;
       }
-      .print-doc-header h1 {
+      .print-doc-header .print-doc-title {
         margin: 0;
         font-size: 14pt;
         font-weight: 800;
@@ -1330,12 +1384,15 @@
         <span class="brand-divider" aria-hidden="true">/</span>
         <span class="brand-product">Progress Billing Workbench</span>
       </div>
-      <div class="privacy-pill" id="save-indicator" aria-live="polite">
+      <div class="topbar-right">
+        <a class="topbar-nav-link no-print" href="/guides/">Guides</a>
+        <div class="privacy-pill" id="save-indicator" aria-live="polite">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
           <path d="m9 12 2 2 4-4"></path>
         </svg>
         <span id="save-text">Saved locally in your browser &mdash; zero data sent to any server</span>
+      </div>
       </div>
     </div>
   </nav>
@@ -1344,7 +1401,7 @@
     <!-- Print-only Contractor Document Header -->
     <div class="print-doc-header" aria-hidden="true">
       <div>
-        <h1>Application for Payment &amp; Schedule of Values</h1>
+        <div class="print-doc-title">Application for Payment &amp; Schedule of Values</div>
         <div class="print-doc-sub">AIA-style Progress Billing Summary &bull; Prepared with Mapline Ops (Independent Calculation Tool)</div>
       </div>
       <div class="print-doc-meta">
@@ -1734,6 +1791,13 @@
     </main>
 
     <footer class="site-footer">
+      <nav class="footer-guides-nav no-print" aria-label="Progress billing guides">
+        <a href="/guides/">All Billing Guides</a>
+        <a href="/guides/how-to-fill-out-g702-g703-pay-application/">G702 / G703 Walkthrough</a>
+        <a href="/guides/construction-retainage-calculator-formula/">Retainage Formulas</a>
+        <a href="/guides/billing-stored-materials-g703/">Billing Stored Materials</a>
+        <a href="/guides/fix-pay-application-math-errors/">Fix Pay-App Math Errors</a>
+      </nav>
       <p><strong>Trademark &amp; Independence Notice:</strong> Mapline Ops is independent and is not affiliated with, endorsed by, or sponsored by the American Institute of Architects (AIA). AIA&reg;, G702&reg;, and G703&reg; are registered trademarks of the American Institute of Architects.</p>
       <p><strong>Privacy &amp; Calculation Notice:</strong> Runs 100% locally in your browser. No project data is uploaded to any server. Educational calculation tool &mdash; verify all figures against your executed contract before submission.</p>
     </footer>
@@ -2666,5 +2730,6 @@
       saveState();
     })();
   </script>
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "32933637abd846be851a83096a312854"}'></script>
 </body>
 </html>

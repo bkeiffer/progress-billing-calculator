@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fix Construction Pay Application Math Errors Before GC Submission | Mapline Ops</title>
+  <meta name="description" content="Catch and fix the 6 math errors that get G702/G703 pay applications rejected: SOV-to-Line-3 mismatches, 1-cent Excel rounding drift, over-billing, Line 7 mix-ups, and Line 9 confusion.">
+  <link rel="canonical" href="https://maplineops-progress-billing.pages.dev/guides/fix-pay-application-math-errors/">
+  <meta property="og:title" content="How to Catch and Fix Construction Pay Application Math Errors Before Submitting to a GC">
+  <meta property="og:description" content="Pre-submission reconciliation checklist for subcontractors and project accountants.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://maplineops-progress-billing.pages.dev/guides/fix-pay-application-math-errors/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23047857'/%3E%3Crect x='7' y='7' width='7' height='7' rx='1.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Crect x='18' y='7' width='7' height='7' rx='1.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Crect x='7' y='18' width='7' height='7' rx='1.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M18 21.5h7M21.5 18v7' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/guides/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How to Catch and Fix Construction Pay Application Math Errors Before Submitting to a GC","description":"Pre-submission audit checklist for subcontractors: fix SOV-to-Line-3 mismatches, 1-cent Excel retainage rounding drift, over-billed rows, prior Line 8 vs. Line 6 errors, and Line 9 balance confusion.","url":"https://maplineops-progress-billing.pages.dev/guides/fix-pay-application-math-errors/","datePublished":"2026-12-21","dateModified":"2026-12-21","author":{"@type":"Organization","name":"Mapline Ops"},"publisher":{"@type":"Organization","name":"Mapline Ops","url":"https://maplineops-progress-billing.pages.dev/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why did my GC reject my pay application over a 1-cent retainage discrepancy?","acceptedAnswer":{"@type":"Answer","text":"Construction accounting systems like Procore, Textura, and Sage 300 require the Continuation Sheet retainage total to match Summary Line 5 to the exact cent. In Excel, summing unrounded floating-point rows often differs by $0.01 from applying the retainage rate to the lump-sum total."}},{"@type":"Question","name":"What happens if Summary Line 3 does not match the Schedule of Values total?","acceptedAnswer":{"@type":"Answer","text":"Almost every GC rejects the draw immediately. The usual cause is logging an approved change order on the Summary Sheet (Line 2) without adding a corresponding row to the Schedule of Values — or vice versa."}},{"@type":"Question","name":"Why does Summary Line 9 (Balance to Finish, Including Retainage) not equal SOV Column H?","acceptedAnswer":{"@type":"Answer","text":"SOV Column H (Balance to Finish) is only the unbilled contract work remaining (Column C minus Column G). Summary Line 9 includes both unbilled work AND retainage held to date: Line 9 = Line 3 minus Line 6 = SOV Column H plus Line 5 Total Retainage."}}]}</script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <nav class="topbar" aria-label="Primary navigation">
+    <div class="topbar-inner">
+      <a class="brand-lockup" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <path d="M14 17.5h7"></path>
+            <path d="M17.5 14v7"></path>
+          </svg>
+        </span>
+        <span class="brand-name">Mapline Ops</span>
+        <span class="brand-divider" aria-hidden="true">/</span>
+        <span class="brand-product">Progress Billing Workbench</span>
+      </a>
+      <div class="topbar-right">
+        <div class="nav-links">
+          <a class="nav-link" href="/">Calculator</a>
+          <a class="nav-link is-active" href="/guides/">Guides</a>
+        </div>
+        <div class="privacy-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+          <span>100% Browser-Local</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" class="guide-shell">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Progress Billing Calculator</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="/guides/">Guides</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <span aria-current="page">Fix Pay-App Math Errors</span>
+    </nav>
+
+    <div class="article-layout">
+      <article class="article-card">
+        <header class="article-header">
+          <div class="eyebrow">Pre-Submission Reconciliation Audit</div>
+          <h1>How to Catch and Fix Construction Pay Application Math Errors Before Submitting to a GC</h1>
+          <p class="article-lead">A single 1-cent rounding discrepancy or an unlogged change order can push your pay application out of the current billing cycle and delay cash flow by 30 days. Use this six-point diagnostic checklist before hitting send.</p>
+          <div class="article-meta">
+            <span>Updated Dec 21, 2026</span>
+            <span>7 min read</span>
+            <span>6 rejection traps</span>
+          </div>
+        </header>
+
+        <div class="article-body">
+          <h2 id="error-1-sov-mismatch">1. Contract Sum (Line 3) Does Not Match Schedule of Values <span class="badge badge-err">ERROR</span></h2>
+          <p><strong>The trap:</strong> You log an approved change order in the Change Order Log so Summary Line 3 increases by $15,000.00, but you forget to add a $15,000.00 line item to the G703 Schedule of Values &mdash; or you add the SOV row without logging the CO on the Summary Sheet.</p>
+          <p><strong>How to fix it:</strong> Every executed change order must appear in <em>both</em> places. In the <a href="/">Mapline Ops Progress Billing Workbench</a>, the Automated Cross-Check immediately flags <strong>Contract Sum does not match Schedule of Values</strong> with the exact dollar gap and provides a one-click sync when your Original Contract Sum needs alignment.</p>
+
+          <h2 id="error-2-cent-drift">2. 1-Cent Excel Retainage Rounding Drift <span class="badge badge-err">ERROR</span></h2>
+          <p><strong>The trap:</strong> Excel stores unrounded decimals behind formatted currency cells. When you multiply each row by 10% and sum the column, the displayed rows can disagree with applying 10% to the total by $0.01:</p>
+
+          <div class="table-scroll" tabindex="0" role="region" aria-label="One-cent retainage rounding drift example">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th>Calculation Method (3 Rows of $3,333.34 @ 10%)</th>
+                  <th class="num">Row 1</th>
+                  <th class="num">Row 2</th>
+                  <th class="num">Row 3</th>
+                  <th class="num">Total Retainage</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Per-row half-up cent rounding (SOV Column I sum)</td>
+                  <td class="num">$333.33</td>
+                  <td class="num">$333.33</td>
+                  <td class="num">$333.33</td>
+                  <td class="num"><strong>$999.99</strong></td>
+                </tr>
+                <tr class="row-error">
+                  <td>Lump-sum total ($10,000.02 &times; 10%)</td>
+                  <td class="num">&mdash;</td>
+                  <td class="num">&mdash;</td>
+                  <td class="num">&mdash;</td>
+                  <td class="num"><strong>$1,000.00 (+$0.01 drift)</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p><strong>How to fix it:</strong> Never mix row-rounded Continuation Sheet cells with a lump-sum formula on Summary Line 5. The Mapline Ops workbench computes every row's work and stored retainage in integer cents and rolls those exact cent totals into Line 5a and Line 5b, verifying <strong>Summary &amp; Continuation totals reconcile to the cent</strong>.</p>
+
+          <h2 id="error-3-overbilled">3. Line Item Over-Billed Above 100% <span class="badge badge-err">ERROR</span></h2>
+          <p><strong>The trap:</strong> A row's <code>Total Completed &amp; Stored (D + E + F)</code> exceeds its <code>Scheduled Value (C)</code>, leaving a negative Balance to Finish (Column H). This usually happens either because extra work was billed before a Change Order was executed, or because stored materials in Column F were not reduced when transferred into Column E.</p>
+          <p><strong>How to fix it:</strong> Cap billing at 100.0% of the approved Scheduled Value until the Change Order is signed, or check <a href="/guides/billing-stored-materials-g703/">our Stored Materials guide</a> to clear Column F. The workbench flags every over-billed item by row number and exact dollar overage.</p>
+
+          <h2 id="error-4-line7-mixup">4. Entering Prior Line 8 Instead of Prior Line 6 on Line 7 <span class="badge badge-warn">WARNING</span></h2>
+          <p><strong>The trap:</strong> On Draw #3, a hurried biller copies Draw #2's <strong>Line 8 (Current Payment Due)</strong> into Draw #3's <strong>Line 7 (Less Previous Certificates for Payment)</strong> instead of Draw #2's <strong>Line 6 (Total Earned Less Retainage)</strong>. That omits Draw #1 entirely and over-bills the GC by the entire first payment.</p>
+          <p><strong>How to fix it:</strong> Line 7 is always cumulative &mdash; copy <strong>Line 6</strong> from your immediately preceding approved pay application. If you see an unexpectedly huge Current Payment Due (or a negative credit draw warning), check Line 7 first.</p>
+
+          <h2 id="error-5-negative-or-blank">5. Negative Entries, Out-of-Range Retainage, or Blank Headers <span class="badge badge-warn">WARNING</span></h2>
+          <p><strong>The trap:</strong> Accidental negative numbers in a Schedule of Values cell, a typo in retainage percentage (e.g., typing <code>1000</code> instead of <code>10</code>), or submitting a PDF with a blank Application # or Period To Date.</p>
+          <p><strong>How to fix it:</strong> Review every item in the workbench's <strong>Automated Cross-Check</strong> panel. It explicitly checks for negative SOV cells, negative Current Payment Due (Credit Draws), retainage percentages outside <code>0%&ndash;100%</code>, and missing header metadata (Project Name, Contractor, Owner / GC, Application #, and Period To Date).</p>
+
+          <h2 id="error-6-line9-confusion">6. Confusing Summary Line 9 with SOV Column H</h2>
+          <p><strong>The trap:</strong> Assuming Summary Line 9 (<em>Balance to Finish, Including Retainage</em>) should equal the Schedule of Values Column H total (<em>Balance to Finish</em>). They are only equal when retainage is $0.00.</p>
+          <div class="formula-card" role="region" aria-label="Line 9 reconciliation identity">
+            <span class="formula-label">Exact Line 9 Reconciliation Identity</span>
+            <span class="formula-line">Summary Line 9 = Line 3 (Contract Sum to Date) &minus; Line 6 (Earned Less Retainage)</span>
+            <span class="formula-line">Summary Line 9 = SOV Column H (Unbilled Work) + Line 5 (Total Retainage Held)</span>
+          </div>
+          <p>Both equations represent the exact remaining cash the owner still owes you to close out the contract: all unbilled work remaining <em>plus</em> all retainage currently being held.</p>
+
+          <h2 id="pre-submit-checklist">5-Point Pre-Submission Checklist</h2>
+          <ol class="step-list">
+            <li>
+              <span class="step-title">Confirm ALL CHECKS PASS in Automated Cross-Check</span>
+              Zero red errors on SOV match, cent reconciliation, over-billing, and retainage range.
+            </li>
+            <li>
+              <span class="step-title">Verify Line 7 Against Your Prior Approved Pay App</span>
+              Open your saved JSON or prior PDF and confirm Line 7 equals prior Line 6 to the exact cent.
+            </li>
+            <li>
+              <span class="step-title">Cross-Check Column F Against Physical Inventory</span>
+              Reduce Column F for every dollar of stored material installed during the current period.
+            </li>
+            <li>
+              <span class="step-title">Confirm Executed Change Orders Only</span>
+              Verify every row in the Approved Change Order Log has a signed CO number and matching SOV row.
+            </li>
+            <li>
+              <span class="step-title">Archive JSON Before Printing PDF</span>
+              Click <strong>Save JSON</strong> to lock your draw backup locally, then use <strong>Print / PDF</strong> and attach conditional lien waivers and stored-material invoices.
+            </li>
+          </ol>
+
+          <h2 id="faq">Frequently Asked Questions</h2>
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary>Why did my GC reject my pay application over a 1-cent retainage discrepancy?</summary>
+              <div class="faq-answer"><p>Accounting platforms require Continuation Sheet Column I retainage to equal Summary Line 5 to the exact cent. Excel floating-point sums frequently drift by $0.01 against lump-sum retainage calculations.</p></div>
+            </details>
+            <details class="faq-item">
+              <summary>What happens if Summary Line 3 does not match the Schedule of Values total?</summary>
+              <div class="faq-answer"><p>GCs reject the application immediately. It almost always means an approved change order was entered on the Summary Sheet without a matching SOV line item, or vice versa.</p></div>
+            </details>
+            <details class="faq-item">
+              <summary>Why does Summary Line 9 not equal SOV Column H?</summary>
+              <div class="faq-answer"><p>Column H is only unbilled contract work (<code>C &minus; G</code>). Summary Line 9 includes both unbilled work and retainage held to date (<code>Column H + Line 5</code>).</p></div>
+            </details>
+          </div>
+        </div>
+      </article>
+
+      <aside class="toc-sidebar" aria-label="On this page">
+        <div class="toc-box">
+          <div class="toc-title">On this page</div>
+          <ul class="toc-list">
+            <li><a href="#error-1-sov-mismatch">1. SOV vs. Line 3 Mismatch</a></li>
+            <li><a href="#error-2-cent-drift">2. 1-Cent Rounding Drift</a></li>
+            <li><a href="#error-3-overbilled">3. Over-Billed Lines (&gt;100%)</a></li>
+            <li><a href="#error-4-line7-mixup">4. Prior Line 8 vs. Line 6</a></li>
+            <li><a href="#error-5-negative-or-blank">5. Negatives &amp; Blank Headers</a></li>
+            <li><a href="#error-6-line9-confusion">6. Line 9 vs. Column H</a></li>
+            <li><a href="#pre-submit-checklist">5-Point Checklist</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-cta">
+          <h3>Run automated cross-checks</h3>
+          <p>Catch SOV mismatches, over-billed rows, and retainage drift automatically before exporting your PDF.</p>
+          <a class="btn btn-primary" href="/">Open Calculator &rarr;</a>
+        </div>
+      </aside>
+    </div>
+
+    <section class="cta-banner" aria-label="Open Progress Billing Calculator">
+      <div>
+        <h2>Ready to build your pay application?</h2>
+        <p>Run cent-exact retainage, change orders, and automated cross-checks locally in your browser &mdash; with CSV, JSON backup, and print-ready PDF export.</p>
+      </div>
+      <a class="btn btn-primary" href="/">Open Billing Calculator &rarr;</a>
+    </section>
+
+    <section class="related-section" aria-label="Related progress billing guides">
+      <h2>Related Progress Billing Guides</h2>
+      <div class="related-grid">
+        <a class="related-card" href="/guides/how-to-fill-out-g702-g703-pay-application/">
+          <strong>How to Fill Out a G702 / G703 Construction Pay Application</strong>
+          <span>Column-by-column A&ndash;I and Summary Lines 1&ndash;9 guide.</span>
+        </a>
+        <a class="related-card" href="/guides/construction-retainage-calculator-formula/">
+          <strong>How Construction Retainage Works: Dual-Rate Formulas &amp; Release</strong>
+          <span>Line 5a/5b split rates, 0% overrides, and 50% step-downs.</span>
+        </a>
+        <a class="related-card" href="/guides/billing-stored-materials-g703/">
+          <strong>How to Bill Stored Materials on a G703 Without Double-Counting</strong>
+          <span>Multi-draw Column F &rarr; Column E transfer walkthrough.</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="footer-links">
+        <a href="/">Progress Billing Calculator</a>
+        <a href="/guides/">All Guides</a>
+        <a href="/guides/how-to-fill-out-g702-g703-pay-application/">G702 / G703 Walkthrough</a>
+        <a href="/guides/construction-retainage-calculator-formula/">Retainage Formulas</a>
+        <a href="/guides/billing-stored-materials-g703/">Stored Materials</a>
+        <a href="/guides/fix-pay-application-math-errors/">Fix Pay-App Math Errors</a>
+      </div>
+      <p><strong>Trademark &amp; Independence Notice:</strong> Mapline Ops is independent and is not affiliated with, endorsed by, or sponsored by the American Institute of Architects (AIA). AIA&reg;, G702&reg;, and G703&reg; are registered trademarks of the American Institute of Architects.</p>
+      <p><strong>Privacy &amp; Calculation Notice:</strong> Runs 100% locally in your browser. No project data is uploaded to any server. Educational calculation guide &mdash; verify all figures against your executed contract before submission.</p>
+    </footer>
+  </main>
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "32933637abd846be851a83096a312854"}'></script>
+</body>
+</html>

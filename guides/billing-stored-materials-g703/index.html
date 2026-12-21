@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How to Bill Stored Materials on a G703 Without Double-Counting | Mapline Ops</title>
+  <meta name="description" content="Learn how Column F (Materials Presently Stored) works on a G703 Continuation Sheet across multiple pay applications, how to transfer installed materials to Column E, and what backup GCs require.">
+  <link rel="canonical" href="https://maplineops-progress-billing.pages.dev/guides/billing-stored-materials-g703/">
+  <meta property="og:title" content="How to Bill Stored Materials on a G703 Continuation Sheet Without Double-Counting">
+  <meta property="og:description" content="Multi-draw walkthrough of Column F stored materials billing, Column E installation transfers, and backup documentation.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://maplineops-progress-billing.pages.dev/guides/billing-stored-materials-g703/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23047857'/%3E%3Crect x='7' y='7' width='7' height='7' rx='1.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Crect x='18' y='7' width='7' height='7' rx='1.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Crect x='7' y='18' width='7' height='7' rx='1.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M18 21.5h7M21.5 18v7' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/guides/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How to Bill Stored Materials on a G703 Continuation Sheet Without Double-Counting","description":"Step-by-step guide to billing stored materials in Column F of an AIA-style G703 Schedule of Values, transferring them into Column E as they are installed, and avoiding the classic double-counting error.","url":"https://maplineops-progress-billing.pages.dev/guides/billing-stored-materials-g703/","datePublished":"2026-12-21","dateModified":"2026-12-21","author":{"@type":"Organization","name":"Mapline Ops"},"publisher":{"@type":"Organization","name":"Mapline Ops","url":"https://maplineops-progress-billing.pages.dev/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why is Column F on a G703 called 'Materials Presently Stored (Not in D or E)'?","acceptedAnswer":{"@type":"Answer","text":"Because Column F is a point-in-time balance, not a cumulative running total. As soon as stored materials are installed, their value moves out of Column F and into Column E (Work Completed This Period) so Total Completed & Stored (Column G = D + E + F) never counts the same materials twice."}},{"@type":"Question","name":"Does Column F roll into Column D on the next pay application?","acceptedAnswer":{"@type":"Answer","text":"No. On the next draw, Column D (Work Completed from Previous Application) equals only prior Column D plus prior Column E (installed work). Any materials still sitting uninstalled stay in Column F until the period they are installed."}},{"@type":"Question","name":"What backup documents do GCs require to approve stored materials billing?","acceptedAnswer":{"@type":"Answer","text":"Most general contractors require supplier invoices or bills of sale proving value, dated delivery tickets or site photos confirming receipt, and — for off-site storage — a bonded warehouse receipt plus a certificate of insurance naming the owner and GC as additional insureds."}}]}</script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <nav class="topbar" aria-label="Primary navigation">
+    <div class="topbar-inner">
+      <a class="brand-lockup" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <path d="M14 17.5h7"></path>
+            <path d="M17.5 14v7"></path>
+          </svg>
+        </span>
+        <span class="brand-name">Mapline Ops</span>
+        <span class="brand-divider" aria-hidden="true">/</span>
+        <span class="brand-product">Progress Billing Workbench</span>
+      </a>
+      <div class="topbar-right">
+        <div class="nav-links">
+          <a class="nav-link" href="/">Calculator</a>
+          <a class="nav-link is-active" href="/guides/">Guides</a>
+        </div>
+        <div class="privacy-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+          <span>100% Browser-Local</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" class="guide-shell">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Progress Billing Calculator</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="/guides/">Guides</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <span aria-current="page">Billing Stored Materials</span>
+    </nav>
+
+    <div class="article-layout">
+      <article class="article-card">
+        <header class="article-header">
+          <div class="eyebrow">Column F &amp; Multi-Draw Roll-Forward</div>
+          <h1>How to Bill Stored Materials on a G703 Continuation Sheet Without Double-Counting</h1>
+          <p class="article-lead">Long-lead equipment like switchgear, chillers, and rooftop units can strain subcontractor cash flow if you wait for final installation to bill. Column F lets you recover material costs upon delivery &mdash; as long as you reduce Column F dollar-for-dollar when those materials are installed.</p>
+          <div class="article-meta">
+            <span>Updated Dec 21, 2026</span>
+            <span>6 min read</span>
+            <span>Multi-draw example</span>
+          </div>
+        </header>
+
+        <div class="article-body">
+          <h2 id="golden-rule">The Golden Rule of Column F</h2>
+          <p>On a G703-style Continuation Sheet, <strong>Column G (Total Completed &amp; Stored to Date)</strong> is always calculated as:</p>
+          <div class="formula-card" role="region" aria-label="Column G formula">
+            <span class="formula-label">Continuation Sheet Formula</span>
+            <span class="formula-line">Column G = Column D (Prev. Work) + Column E (Work This Period) + Column F (Presently Stored)</span>
+          </div>
+          <p>Unlike Column D, <strong>Column F is not cumulative</strong>. It represents only the dollar value of materials <em>still sitting uninstalled</em> on the Period To Date. The moment you install $1.00 of stored material, you move $1.00 out of Column F and into Column E. Net change to Column G from the transfer itself is <strong>$0.00</strong>.</p>
+
+          <h2 id="multi-draw-lifecycle">Multi-Draw Lifecycle: $48,000 in Rooftop Air Handlers</h2>
+          <p>Suppose Item 03 (<em>Rooftop Air Handlers &amp; Curbs</em>) has a <strong>Scheduled Value (Column C) of $96,000.00</strong> ($48,000.00 equipment + $48,000.00 rigging and installation labor) with 10% retainage on both work and stored materials. Follow the equipment across three consecutive draws:</p>
+
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Stored materials multi-draw lifecycle table">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th>Pay Application Stage</th>
+                  <th class="num">Prev. (D)</th>
+                  <th class="num">This Period (E)</th>
+                  <th class="num">Stored (F)</th>
+                  <th class="num">Total Comp. (G)</th>
+                  <th class="num">%</th>
+                  <th class="num">Balance (H)</th>
+                  <th class="num">Retainage (I)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Draw #2:</strong> Units delivered &amp; stored on site</td>
+                  <td class="num">$0.00</td>
+                  <td class="num">$0.00</td>
+                  <td class="num">$48,000.00</td>
+                  <td class="num">$48,000.00</td>
+                  <td class="num">50.0%</td>
+                  <td class="num">$48,000.00</td>
+                  <td class="num">$4,800.00</td>
+                </tr>
+                <tr>
+                  <td><strong>Draw #3 (Correct):</strong> Half installed; F reduced by $24k</td>
+                  <td class="num">$0.00</td>
+                  <td class="num">$24,000.00</td>
+                  <td class="num">$24,000.00</td>
+                  <td class="num">$48,000.00</td>
+                  <td class="num">50.0%</td>
+                  <td class="num">$48,000.00</td>
+                  <td class="num">$4,800.00</td>
+                </tr>
+                <tr class="row-error">
+                  <td><strong>Draw #3 (Mistake):</strong> Forgot to reduce Column F!</td>
+                  <td class="num">$0.00</td>
+                  <td class="num">$24,000.00</td>
+                  <td class="num">$48,000.00</td>
+                  <td class="num">$72,000.00</td>
+                  <td class="num">75.0%</td>
+                  <td class="num">$24,000.00</td>
+                  <td class="num">$7,200.00</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td><strong>Draw #4:</strong> Remaining half installed; F cleared to $0</td>
+                  <td class="num">$24,000.00</td>
+                  <td class="num">$24,000.00</td>
+                  <td class="num">$0.00</td>
+                  <td class="num">$48,000.00</td>
+                  <td class="num">50.0%</td>
+                  <td class="num">$48,000.00</td>
+                  <td class="num">$4,800.00</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout callout-emerald">
+            <div class="callout-title">Adding Installation Labor in the Same Period</div>
+            <p>In Draw #3 above, transferring $24,000.00 of equipment from Column F to Column E keeps Column G at $48,000.00 because you were already paid for the hardware in Draw #2. If you also earned <strong>$18,000.00 of rigging and installation labor</strong> in Draw #3, enter <code>$42,000.00</code> in Column E ($24,000.00 transferred hardware + $18,000.00 new labor) while dropping Column F to <code>$24,000.00</code>. Column G rises by exactly <strong>$18,000.00</strong> to <code>$66,000.00</code>.</p>
+          </div>
+
+          <h2 id="roll-forward-next-draw">How to Roll Forward Columns D, E, and F Next Month</h2>
+          <ol class="step-list">
+            <li>
+              <span class="step-title">Archive the Prior Draw with Save JSON</span>
+              In the <a href="/">Mapline Ops Progress Billing Workbench</a>, click <strong>Save JSON</strong> before rolling forward so you always keep an immutable copy of Draw #2.
+            </li>
+            <li>
+              <span class="step-title">Set New Column D = Prior Column D + Prior Column E</span>
+              Never include prior Column F in new Column D. Only <em>installed</em> work moves into Column D.
+            </li>
+            <li>
+              <span class="step-title">Move Installed Material Value from Column F into Column E</span>
+              Subtract the installed material cost from Column F and add it to Column E (alongside any new installation labor earned this period).
+            </li>
+            <li>
+              <span class="step-title">Verify Line 5a &amp; Line 5b Retainage Shift Automatically</span>
+              If your contract uses dual retainage rates (for example, 10% on Completed Work and 5% on Stored Materials), moving dollars from Column F to Column E automatically shifts retainage from Summary Line 5b to Line 5a.
+            </li>
+          </ol>
+
+          <h2 id="gc-backup-checklist">Backup Documentation Required for Stored Materials</h2>
+          <p>Even with airtight math, a GC's project accountant will hold back Column F dollars unless your pay application packet includes proof of title and physical control:</p>
+          <ul>
+            <li><strong>Vendor invoice or bill of sale:</strong> Matches the exact dollar value billed in Column F (do not include installation labor markup in stored materials).</li>
+            <li><strong>Proof of delivery &amp; site photos:</strong> Signed packing slip or dated photo showing the materials stored securely on the project site.</li>
+            <li><strong>Off-site storage rider (if stored at your shop or a warehouse):</strong> Written owner/GC pre-approval, bonded warehouse receipt, segregated/labeled inventory photos, and a Certificate of Insurance (COI) naming the Owner and GC as additional insureds.</li>
+            <li><strong>Conditional supplier lien waiver:</strong> Covers the invoice amount being billed in the current draw.</li>
+          </ul>
+
+          <h2 id="faq">Frequently Asked Questions</h2>
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary>Why is Column F on a G703 called &ldquo;Materials Presently Stored (Not in D or E)&rdquo;?</summary>
+              <div class="faq-answer"><p>Column F is a point-in-time inventory balance, not a cumulative running total. Moving installed value out of F and into E prevents Column G (<code>D + E + F</code>) from double-counting the same materials.</p></div>
+            </details>
+            <details class="faq-item">
+              <summary>Does Column F roll into Column D on the next pay application?</summary>
+              <div class="faq-answer"><p>No. Next month's Column D equals only prior Column D plus prior Column E. Uninstalled materials remain in Column F until the billing period in which they are installed.</p></div>
+            </details>
+            <details class="faq-item">
+              <summary>What backup documents do GCs require to approve stored materials billing?</summary>
+              <div class="faq-answer"><p>Supplier invoices/bills of sale, signed delivery tickets or site photos, conditional supplier lien waivers, and (for off-site storage) a warehouse receipt plus a COI naming the Owner and GC.</p></div>
+            </details>
+          </div>
+        </div>
+      </article>
+
+      <aside class="toc-sidebar" aria-label="On this page">
+        <div class="toc-box">
+          <div class="toc-title">On this page</div>
+          <ul class="toc-list">
+            <li><a href="#golden-rule">The Golden Rule of Column F</a></li>
+            <li><a href="#multi-draw-lifecycle">Multi-Draw Lifecycle Example</a></li>
+            <li><a href="#roll-forward-next-draw">Rolling Forward Next Month</a></li>
+            <li><a href="#gc-backup-checklist">GC Backup Checklist</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-cta">
+          <h3>Track stored materials cleanly</h3>
+          <p>Split Work vs. Stored retainage rates and save JSON snapshots between draws so nothing gets double-counted.</p>
+          <a class="btn btn-primary" href="/">Open Calculator &rarr;</a>
+        </div>
+      </aside>
+    </div>
+
+    <section class="cta-banner" aria-label="Open Progress Billing Calculator">
+      <div>
+        <h2>Ready to build your pay application?</h2>
+        <p>Run cent-exact retainage, change orders, and automated cross-checks locally in your browser &mdash; with CSV, JSON backup, and print-ready PDF export.</p>
+      </div>
+      <a class="btn btn-primary" href="/">Open Billing Calculator &rarr;</a>
+    </section>
+
+    <section class="related-section" aria-label="Related progress billing guides">
+      <h2>Related Progress Billing Guides</h2>
+      <div class="related-grid">
+        <a class="related-card" href="/guides/how-to-fill-out-g702-g703-pay-application/">
+          <strong>How to Fill Out a G702 / G703 Construction Pay Application</strong>
+          <span>Full column-by-column A&ndash;I and Summary Lines 1&ndash;9 guide.</span>
+        </a>
+        <a class="related-card" href="/guides/construction-retainage-calculator-formula/">
+          <strong>How Construction Retainage Works: Dual-Rate Formulas &amp; Release</strong>
+          <span>Split Line 5a/5b rates, 0% overrides, and 50% step-downs.</span>
+        </a>
+        <a class="related-card" href="/guides/fix-pay-application-math-errors/">
+          <strong>Catch &amp; Fix Pay Application Math Errors Before GC Submission</strong>
+          <span>Eliminate over-billing, rounding drift, and SOV mismatches.</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="footer-links">
+        <a href="/">Progress Billing Calculator</a>
+        <a href="/guides/">All Guides</a>
+        <a href="/guides/how-to-fill-out-g702-g703-pay-application/">G702 / G703 Walkthrough</a>
+        <a href="/guides/construction-retainage-calculator-formula/">Retainage Formulas</a>
+        <a href="/guides/billing-stored-materials-g703/">Stored Materials</a>
+        <a href="/guides/fix-pay-application-math-errors/">Fix Pay-App Math Errors</a>
+      </div>
+      <p><strong>Trademark &amp; Independence Notice:</strong> Mapline Ops is independent and is not affiliated with, endorsed by, or sponsored by the American Institute of Architects (AIA). AIA&reg;, G702&reg;, and G703&reg; are registered trademarks of the American Institute of Architects.</p>
+      <p><strong>Privacy &amp; Calculation Notice:</strong> Runs 100% locally in your browser. No project data is uploaded to any server. Educational calculation guide &mdash; verify all figures against your executed contract before submission.</p>
+    </footer>
+  </main>
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "32933637abd846be851a83096a312854"}'></script>
+</body>
+</html>

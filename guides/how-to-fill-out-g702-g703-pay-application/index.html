@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How to Fill Out a G702 / G703 Pay Application (Column-by-Column) | Mapline Ops</title>
+  <meta name="description" content="Step-by-step guide to filling out an AIA-style G702 summary sheet and G703 Schedule of Values. Includes Columns A–I formulas, Lines 1–9 math, and a cent-verified Pay App #3 example.">
+  <link rel="canonical" href="https://maplineops-progress-billing.pages.dev/guides/how-to-fill-out-g702-g703-pay-application/">
+  <meta property="og:title" content="How to Fill Out a G702 / G703 Construction Pay Application">
+  <meta property="og:description" content="Column-by-column Schedule of Values (A–I) and Summary Sheet (Lines 1–9) walkthrough with a cent-exact worked Pay App #3 example.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://maplineops-progress-billing.pages.dev/guides/how-to-fill-out-g702-g703-pay-application/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23047857'/%3E%3Crect x='7' y='7' width='7' height='7' rx='1.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Crect x='18' y='7' width='7' height='7' rx='1.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Crect x='7' y='18' width='7' height='7' rx='1.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M18 21.5h7M21.5 18v7' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/guides/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How to Fill Out a G702 / G703 Construction Pay Application (Schedule of Values Column-by-Column)","description":"Column-by-column walkthrough of an AIA-style G703 Schedule of Values (Columns A through I) and G702 Application Summary (Lines 1 through 9) with a cent-verified Pay App #3 example.","url":"https://maplineops-progress-billing.pages.dev/guides/how-to-fill-out-g702-g703-pay-application/","datePublished":"2026-12-21","dateModified":"2026-12-21","author":{"@type":"Organization","name":"Mapline Ops"},"publisher":{"@type":"Organization","name":"Mapline Ops","url":"https://maplineops-progress-billing.pages.dev/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which sheet do you fill out first: G702 or G703?","acceptedAnswer":{"@type":"Answer","text":"Always complete the G703 Continuation Sheet (Schedule of Values) first. Summary Line 4 (Total Completed & Stored to Date), Line 5a/5b (Retainage), and Line 9 (Balance to Finish Including Retainage) all roll up directly from the G703 column totals."}},{"@type":"Question","name":"Where do approved change orders go on a G702 and G703?","acceptedAnswer":{"@type":"Answer","text":"Approved change orders appear in two places so both sheets stay reconciled: log each addition and deduction in the Change Order Summary to compute Summary Line 2 (Net Change by Change Orders) and Line 3 (Contract Sum to Date), AND add corresponding line item(s) to the G703 Schedule of Values so the Column C total equals Summary Line 3 to the exact cent."}},{"@type":"Question","name":"What number goes on Summary Line 7 (Less Previous Certificates for Payment)?","acceptedAnswer":{"@type":"Answer","text":"Enter Line 6 (Total Earned Less Retainage) from your immediately preceding approved pay application — never Line 8 (Current Payment Due). Because Line 6 is cumulative to date, subtracting prior Line 6 from current Line 6 yields the exact net payment due this period."}},{"@type":"Question","name":"Does the Mapline Ops Progress Billing Calculator upload my contract data?","acceptedAnswer":{"@type":"Answer","text":"No. The calculator runs 100% locally in your browser, autosaves to your browser's local storage, and exports Schedule of Values CSV, JSON backup files, and landscape Print / PDF documents directly on your device."}}]}</script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <nav class="topbar" aria-label="Primary navigation">
+    <div class="topbar-inner">
+      <a class="brand-lockup" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <path d="M14 17.5h7"></path>
+            <path d="M17.5 14v7"></path>
+          </svg>
+        </span>
+        <span class="brand-name">Mapline Ops</span>
+        <span class="brand-divider" aria-hidden="true">/</span>
+        <span class="brand-product">Progress Billing Workbench</span>
+      </a>
+      <div class="topbar-right">
+        <div class="nav-links">
+          <a class="nav-link" href="/">Calculator</a>
+          <a class="nav-link is-active" href="/guides/">Guides</a>
+        </div>
+        <div class="privacy-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+          <span>100% Browser-Local</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" class="guide-shell">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Progress Billing Calculator</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="/guides/">Guides</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <span aria-current="page">G702 / G703 Walkthrough</span>
+    </nav>
+
+    <div class="article-layout">
+      <article class="article-card">
+        <header class="article-header">
+          <div class="eyebrow">G702 &amp; G703 Field Guide</div>
+          <h1>How to Fill Out a G702 / G703 Construction Pay Application (Schedule of Values Column-by-Column)</h1>
+          <p class="article-lead">A commercial pay application gets paid quickly when every Schedule of Values column reconciles to the Summary Sheet to the exact cent. Here is the complete column-by-column and line-by-line workflow, backed by a worked Pay App #3 example.</p>
+          <div class="article-meta">
+            <span>Updated Dec 21, 2026</span>
+            <span>7 min read</span>
+            <span>Cent-verified formulas</span>
+          </div>
+        </header>
+
+        <div class="article-body">
+          <h2 id="how-g702-g703-connect">How the Summary Sheet (G702) and Continuation Sheet (G703) Connect</h2>
+          <p>Commercial progress billing uses two linked schedules. The <strong>Continuation Sheet (G703-style Schedule of Values)</strong> breaks the contract into measurable scopes of work and tracks cumulative progress line by line. The <strong>Application Summary Sheet (G702-style)</strong> rolls those column totals into nine summary lines that produce one number: <strong>Line 8 &mdash; Current Payment Due</strong>.</p>
+          <p>Always complete the Schedule of Values first. If you type totals onto the Summary Sheet by hand before finalizing your line items, you invite rounding drift and mismatched contract sums.</p>
+
+          <h2 id="sov-columns">Schedule of Values: Columns A Through I Explained</h2>
+          <p>Each row in the Continuation Sheet represents one trade scope, phase, or approved change order. In the <a href="/">Mapline Ops Progress Billing Workbench</a>, the table maps directly to standard Columns A&ndash;I:</p>
+
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Schedule of Values columns A through I reference">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th>Col</th>
+                  <th>Workbench Label</th>
+                  <th>Formula / Source</th>
+                  <th>What to Enter</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono"><strong>A</strong></td>
+                  <td>Item #</td>
+                  <td>Manual</td>
+                  <td>Sequential code (<span class="mono">01</span>, <span class="mono">02</span>, or CSI division code).</td>
+                </tr>
+                <tr>
+                  <td class="mono"><strong>B</strong></td>
+                  <td>Description of Work</td>
+                  <td>Manual</td>
+                  <td>Scope label matching the GC-approved Schedule of Values.</td>
+                </tr>
+                <tr>
+                  <td class="mono"><strong>C</strong></td>
+                  <td>Scheduled ($)</td>
+                  <td>Manual</td>
+                  <td>Contract value allocated to this line. Total Column C must equal Summary Line 3.</td>
+                </tr>
+                <tr>
+                  <td class="mono"><strong>D</strong></td>
+                  <td>Prev. App ($)</td>
+                  <td>Prior Col D + Col E</td>
+                  <td>Cumulative installed work billed through the previous draw (excludes still-stored materials).</td>
+                </tr>
+                <tr>
+                  <td class="mono"><strong>E</strong></td>
+                  <td>This Period ($)</td>
+                  <td>Manual</td>
+                  <td>Value of work installed during the current billing period.</td>
+                </tr>
+                <tr>
+                  <td class="mono"><strong>F</strong></td>
+                  <td>Stored Mat. ($)</td>
+                  <td>Manual</td>
+                  <td>Value of materials <em>presently</em> stored on-site or in a bonded warehouse (not already in D or E).</td>
+                </tr>
+                <tr>
+                  <td class="mono"><strong>G</strong></td>
+                  <td>Total Comp. &amp; % Comp.</td>
+                  <td class="mono">D + E + F; (G &divide; C) &times; 100</td>
+                  <td>Auto-calculated cumulative earned value and completion percentage. Must not exceed 100%.</td>
+                </tr>
+                <tr>
+                  <td class="mono"><strong>H</strong></td>
+                  <td>Balance</td>
+                  <td class="mono">C &minus; G</td>
+                  <td>Auto-calculated unbilled contract balance remaining on that line item.</td>
+                </tr>
+                <tr>
+                  <td class="mono"><strong>I</strong></td>
+                  <td>Ret. % &amp; Retainage</td>
+                  <td class="mono">(D+E)&times;Work% + F&times;Stored%</td>
+                  <td>Auto-calculated in integer cents using default rates or an optional per-row <code>Ret. %</code> override.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h2 id="worked-example">Worked Example: Commercial HVAC Pay Application #3</h2>
+          <p>Suppose a mechanical subcontractor holds an <strong>Original Contract Sum of $320,000.00</strong>. Two approved change orders are in effect: <strong>CO-01 (+$15,000.00)</strong> for a cleanroom exhaust add and <strong>CO-02 (&minus;$3,000.00)</strong> for a VAV credit, giving a net change of <strong>+$12,000.00</strong> and a <strong>Contract Sum to Date of $332,000.00</strong>. Retainage is <strong>10% on completed work</strong> and <strong>10% on stored materials</strong>. Through Pay App #2, $92,000.00 was completed with $9,200.00 retainage held, so prior Line 6 (Previous Certificates for Payment) was <strong>$82,800.00</strong>.</p>
+
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Worked G703 Continuation Sheet example">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Description of Work</th>
+                  <th class="num">Scheduled (C)</th>
+                  <th class="num">Prev. App (D)</th>
+                  <th class="num">This Period (E)</th>
+                  <th class="num">Stored (F)</th>
+                  <th class="num">Total Comp. (G)</th>
+                  <th class="num">%</th>
+                  <th class="num">Balance (H)</th>
+                  <th class="num">Retainage (I)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono">01</td>
+                  <td>Submittals, Permits &amp; Mobilization</td>
+                  <td class="num">$22,000.00</td>
+                  <td class="num">$22,000.00</td>
+                  <td class="num">$0.00</td>
+                  <td class="num">$0.00</td>
+                  <td class="num">$22,000.00</td>
+                  <td class="num">100.0%</td>
+                  <td class="num">$0.00</td>
+                  <td class="num">$2,200.00</td>
+                </tr>
+                <tr>
+                  <td class="mono">02</td>
+                  <td>Sheet Metal Ductwork &amp; Risers</td>
+                  <td class="num">$115,000.00</td>
+                  <td class="num">$58,000.00</td>
+                  <td class="num">$26,000.00</td>
+                  <td class="num">$0.00</td>
+                  <td class="num">$84,000.00</td>
+                  <td class="num">73.0%</td>
+                  <td class="num">$31,000.00</td>
+                  <td class="num">$8,400.00</td>
+                </tr>
+                <tr>
+                  <td class="mono">03</td>
+                  <td>Rooftop Air Handlers &amp; Curbs</td>
+                  <td class="num">$98,000.00</td>
+                  <td class="num">$12,000.00</td>
+                  <td class="num">$24,000.00</td>
+                  <td class="num">$32,000.00</td>
+                  <td class="num">$68,000.00</td>
+                  <td class="num">69.4%</td>
+                  <td class="num">$30,000.00</td>
+                  <td class="num">$6,800.00</td>
+                </tr>
+                <tr>
+                  <td class="mono">04</td>
+                  <td>Controls, Commissioning &amp; TAB</td>
+                  <td class="num">$85,000.00</td>
+                  <td class="num">$0.00</td>
+                  <td class="num">$14,000.00</td>
+                  <td class="num">$0.00</td>
+                  <td class="num">$14,000.00</td>
+                  <td class="num">16.5%</td>
+                  <td class="num">$71,000.00</td>
+                  <td class="num">$1,400.00</td>
+                </tr>
+                <tr>
+                  <td class="mono">05</td>
+                  <td>CO-01 Cleanroom Add / CO-02 VAV Credit</td>
+                  <td class="num">$12,000.00</td>
+                  <td class="num">$0.00</td>
+                  <td class="num">$6,000.00</td>
+                  <td class="num">$0.00</td>
+                  <td class="num">$6,000.00</td>
+                  <td class="num">50.0%</td>
+                  <td class="num">$6,000.00</td>
+                  <td class="num">$600.00</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="2">TOTAL SCHEDULE OF VALUES</td>
+                  <td class="num">$332,000.00</td>
+                  <td class="num">$92,000.00</td>
+                  <td class="num">$70,000.00</td>
+                  <td class="num">$32,000.00</td>
+                  <td class="num">$194,000.00</td>
+                  <td class="num">58.4%</td>
+                  <td class="num">$138,000.00</td>
+                  <td class="num">$19,400.00</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <h2 id="summary-lines">Application Summary Sheet: Lines 1 Through 9</h2>
+          <p>Rolling the Continuation Sheet totals above into the nine Application Summary lines produces the exact payment certification:</p>
+
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Worked G702 Application Summary Sheet lines 1 through 9">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th>Line</th>
+                  <th>Application Summary Description</th>
+                  <th>Formula</th>
+                  <th class="num">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono">1.</td>
+                  <td>Original Contract Sum</td>
+                  <td>Executed contract base</td>
+                  <td class="num">$320,000.00</td>
+                </tr>
+                <tr>
+                  <td class="mono">2.</td>
+                  <td>Net Change by Change Orders</td>
+                  <td class="mono">+$15,000.00 &minus; $3,000.00</td>
+                  <td class="num">$12,000.00</td>
+                </tr>
+                <tr>
+                  <td class="mono">3.</td>
+                  <td><strong>Contract Sum to Date</strong></td>
+                  <td class="mono">Line 1 &plusmn; Line 2</td>
+                  <td class="num"><strong>$332,000.00</strong></td>
+                </tr>
+                <tr>
+                  <td class="mono">4.</td>
+                  <td>Total Completed &amp; Stored to Date</td>
+                  <td>SOV Column G Total</td>
+                  <td class="num">$194,000.00</td>
+                </tr>
+                <tr>
+                  <td class="mono">5a.</td>
+                  <td>Retainage on Completed Work (10%)</td>
+                  <td class="mono">($92,000 + $70,000) &times; 10%</td>
+                  <td class="num">$16,200.00</td>
+                </tr>
+                <tr>
+                  <td class="mono">5b.</td>
+                  <td>Retainage on Stored Materials (10%)</td>
+                  <td class="mono">$32,000.00 &times; 10%</td>
+                  <td class="num">$3,200.00</td>
+                </tr>
+                <tr>
+                  <td class="mono">5.</td>
+                  <td><strong>Total Retainage</strong></td>
+                  <td class="mono">Line 5a + Line 5b</td>
+                  <td class="num"><strong>$19,400.00</strong></td>
+                </tr>
+                <tr>
+                  <td class="mono">6.</td>
+                  <td>Total Earned Less Retainage</td>
+                  <td class="mono">Line 4 &minus; Line 5</td>
+                  <td class="num">$174,600.00</td>
+                </tr>
+                <tr>
+                  <td class="mono">7.</td>
+                  <td>Less Previous Certificates for Payment</td>
+                  <td>Prior Application Line 6</td>
+                  <td class="num">$82,800.00</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td class="mono">8.</td>
+                  <td>CURRENT PAYMENT DUE</td>
+                  <td class="mono">Line 6 &minus; Line 7</td>
+                  <td class="num">$91,800.00</td>
+                </tr>
+                <tr>
+                  <td class="mono">9.</td>
+                  <td>Balance to Finish, Including Retainage</td>
+                  <td class="mono">Line 3 &minus; Line 6 (or Col H + Line 5)</td>
+                  <td class="num">$157,400.00</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout callout-emerald">
+            <div class="callout-title">Built-in Reconciliation Check</div>
+            <p>Notice how Line 9 (<strong>$157,400.00</strong>) equals both <code>Line 3 &minus; Line 6</code> (<code>$332,000.00 &minus; $174,600.00</code>) and <code>SOV Balance to Finish + Line 5 Retainage</code> (<code>$138,000.00 + $19,400.00</code>). When both paths agree to the cent, your draw is mathematically balanced.</p>
+          </div>
+
+          <h2 id="step-by-step-workbench">Step-by-Step Workflow in the Progress Billing Workbench</h2>
+          <ol class="step-list">
+            <li>
+              <span class="step-title">Enter Project Details &amp; Retainage Defaults</span>
+              Fill in Project Name, Subcontractor / Contractor, Owner / General Contractor, Application #, Period To Date, Contract Date, <code>Work Retainage (%)</code>, <code>Stored Materials Ret. (%)</code>, <code>Original Contract Sum ($)</code>, and <code>Less Prior Certificates ($)</code>.
+            </li>
+            <li>
+              <span class="step-title">Log Approved Change Orders</span>
+              Click <strong>+ Add Change Order</strong> for each signed addition or deduction. Never include pending or unexecuted COs unless the GC explicitly directs you to.
+            </li>
+            <li>
+              <span class="step-title">Update the Schedule of Values</span>
+              Enter Column C through F values for each line item. Add a corresponding SOV row for approved change orders so Total Column C equals Summary Line 3.
+            </li>
+            <li>
+              <span class="step-title">Verify Automated Cross-Check Shows ALL CHECKS PASS</span>
+              Confirm zero red errors (<code>SOV_MISMATCH</code>, <code>OVERBILLED</code>, or out-of-range retainage) and resolve any missing-header warnings before exporting.
+            </li>
+            <li>
+              <span class="step-title">Export Print / PDF, CSV, and JSON Backup</span>
+              Use <strong>Print / PDF</strong> for a clean landscape submission package, <strong>Export CSV</strong> for accounting imports, and <strong>Save JSON</strong> to archive this draw locally so you can reload it next month with <strong>Load JSON</strong>.
+            </li>
+          </ol>
+
+          <h2 id="faq">Frequently Asked Questions</h2>
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary>Which sheet do you fill out first: G702 or G703?</summary>
+              <div class="faq-answer"><p>Always complete the G703 Continuation Sheet (Schedule of Values) first. Summary Line 4, Lines 5a/5b, and Line 9 roll up directly from the G703 totals.</p></div>
+            </details>
+            <details class="faq-item">
+              <summary>Where do approved change orders go on a G702 and G703?</summary>
+              <div class="faq-answer"><p>Log every approved change order in the Change Order Log to update Summary Line 2 and Line 3, <em>and</em> add matching line items to the Schedule of Values so Column C equals Summary Line 3 to the exact cent.</p></div>
+            </details>
+            <details class="faq-item">
+              <summary>What number goes on Summary Line 7 (Less Previous Certificates for Payment)?</summary>
+              <div class="faq-answer"><p>Enter Line 6 (Total Earned Less Retainage) from your immediately preceding approved pay application &mdash; never Line 8 (Current Payment Due). Subtracting prior cumulative Line 6 from current cumulative Line 6 yields the exact net amount due this period.</p></div>
+            </details>
+            <details class="faq-item">
+              <summary>Does the Mapline Ops Progress Billing Calculator upload my project data?</summary>
+              <div class="faq-answer"><p>No. Everything calculates 100% locally in your browser, autosaves to local storage, and exports CSV, JSON, and Print / PDF files directly on your device.</p></div>
+            </details>
+          </div>
+        </div>
+      </article>
+
+      <aside class="toc-sidebar" aria-label="On this page">
+        <div class="toc-box">
+          <div class="toc-title">On this page</div>
+          <ul class="toc-list">
+            <li><a href="#how-g702-g703-connect">How G702 &amp; G703 Connect</a></li>
+            <li><a href="#sov-columns">Columns A&ndash;I Reference</a></li>
+            <li><a href="#worked-example">Worked Pay App #3 Example</a></li>
+            <li><a href="#summary-lines">Summary Lines 1&ndash;9</a></li>
+            <li><a href="#step-by-step-workbench">Workbench Workflow</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-cta">
+          <h3>Try it with live math</h3>
+          <p>Load the built-in sample draw or enter your own SOV &mdash; cent-exact retainage and cross-checks update as you type.</p>
+          <a class="btn btn-primary" href="/">Open Calculator &rarr;</a>
+        </div>
+      </aside>
+    </div>
+
+    <section class="cta-banner" aria-label="Open Progress Billing Calculator">
+      <div>
+        <h2>Ready to build your pay application?</h2>
+        <p>Run cent-exact retainage, change orders, and automated cross-checks locally in your browser &mdash; with CSV, JSON backup, and print-ready PDF export.</p>
+      </div>
+      <a class="btn btn-primary" href="/">Open Billing Calculator &rarr;</a>
+    </section>
+
+    <section class="related-section" aria-label="Related progress billing guides">
+      <h2>Related Progress Billing Guides</h2>
+      <div class="related-grid">
+        <a class="related-card" href="/guides/construction-retainage-calculator-formula/">
+          <strong>How Construction Retainage Works: Dual-Rate Formulas &amp; Release</strong>
+          <span>Line 5a vs. Line 5b, per-row overrides, and 50% step-downs.</span>
+        </a>
+        <a class="related-card" href="/guides/billing-stored-materials-g703/">
+          <strong>How to Bill Stored Materials on a G703 Without Double-Counting</strong>
+          <span>Multi-draw Column F &rarr; Column E transfer walkthrough.</span>
+        </a>
+        <a class="related-card" href="/guides/fix-pay-application-math-errors/">
+          <strong>Catch &amp; Fix Pay Application Math Errors Before GC Submission</strong>
+          <span>Eliminate SOV mismatches, cent drift, and Line 7 mix-ups.</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="footer-links">
+        <a href="/">Progress Billing Calculator</a>
+        <a href="/guides/">All Guides</a>
+        <a href="/guides/how-to-fill-out-g702-g703-pay-application/">G702 / G703 Walkthrough</a>
+        <a href="/guides/construction-retainage-calculator-formula/">Retainage Formulas</a>
+        <a href="/guides/billing-stored-materials-g703/">Stored Materials</a>
+        <a href="/guides/fix-pay-application-math-errors/">Fix Pay-App Math Errors</a>
+      </div>
+      <p><strong>Trademark &amp; Independence Notice:</strong> Mapline Ops is independent and is not affiliated with, endorsed by, or sponsored by the American Institute of Architects (AIA). AIA&reg;, G702&reg;, and G703&reg; are registered trademarks of the American Institute of Architects.</p>
+      <p><strong>Privacy &amp; Calculation Notice:</strong> Runs 100% locally in your browser. No project data is uploaded to any server. Educational calculation guide &mdash; verify all figures against your executed contract before submission.</p>
+    </footer>
+  </main>
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "32933637abd846be851a83096a312854"}'></script>
+</body>
+</html>

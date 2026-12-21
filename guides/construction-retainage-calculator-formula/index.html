@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Construction Retainage Formula: Dual-Rate &amp; Step-Down Guide | Mapline Ops</title>
+  <meta name="description" content="Master construction retainage math: dual-rate Line 5a (Completed Work) vs. Line 5b (Stored Materials), per-row 0% overrides, half-up cent rounding, and 50% retainage release examples.">
+  <link rel="canonical" href="https://maplineops-progress-billing.pages.dev/guides/construction-retainage-calculator-formula/">
+  <meta property="og:title" content="How Construction Retainage Works: Dual-Rate Formulas &amp; Retainage Release">
+  <meta property="og:description" content="Cent-exact construction retainage formulas for completed work, stored materials, per-row overrides, and 50% substantial completion reductions.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://maplineops-progress-billing.pages.dev/guides/construction-retainage-calculator-formula/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23047857'/%3E%3Crect x='7' y='7' width='7' height='7' rx='1.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Crect x='18' y='7' width='7' height='7' rx='1.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Crect x='7' y='18' width='7' height='7' rx='1.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M18 21.5h7M21.5 18v7' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/guides/guides.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How Construction Retainage Works: Dual-Rate Formulas (Completed Work vs. Stored Materials) & Retainage Release","description":"Exact formulas for dual-rate construction retainage (Line 5a completed work vs. Line 5b stored materials), per-line retainage overrides, half-up integer cent rounding, and 50% substantial completion step-downs.","url":"https://maplineops-progress-billing.pages.dev/guides/construction-retainage-calculator-formula/","datePublished":"2026-12-21","dateModified":"2026-12-21","author":{"@type":"Organization","name":"Mapline Ops"},"publisher":{"@type":"Organization","name":"Mapline Ops","url":"https://maplineops-progress-billing.pages.dev/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why do G702 pay applications split retainage into Line 5a and Line 5b?","acceptedAnswer":{"@type":"Answer","text":"Many commercial contracts hold one retainage percentage on installed work (Line 5a, Columns D + E) and a different percentage on stored materials (Line 5b, Column F) — for example, 10% on completed work and 5% on stored materials, or vice versa depending on owner risk terms."}},{"@type":"Question","name":"How do you handle 0% retainage on bonds, permits, or mobilization lines?","acceptedAnswer":{"@type":"Answer","text":"Use a per-row retainage override on those specific Schedule of Values rows. In the Mapline Ops Progress Billing Workbench, entering 0 in a row's Ret. % column overrides the project default on that row alone without changing the retainage rate on your remaining trade lines."}},{"@type":"Question","name":"How does a 50% substantial completion retainage step-down affect Current Payment Due?","acceptedAnswer":{"@type":"Answer","text":"When retainage drops from 10% to 5% on cumulative work completed, Total Retainage (Line 5) decreases immediately, which raises Line 6 (Total Earned Less Retainage). Because Line 7 still reflects prior Line 6, Line 8 (Current Payment Due) automatically includes both the current period's net new work and the released portion of prior retainage."}}]}</script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <nav class="topbar" aria-label="Primary navigation">
+    <div class="topbar-inner">
+      <a class="brand-lockup" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <path d="M14 17.5h7"></path>
+            <path d="M17.5 14v7"></path>
+          </svg>
+        </span>
+        <span class="brand-name">Mapline Ops</span>
+        <span class="brand-divider" aria-hidden="true">/</span>
+        <span class="brand-product">Progress Billing Workbench</span>
+      </a>
+      <div class="topbar-right">
+        <div class="nav-links">
+          <a class="nav-link" href="/">Calculator</a>
+          <a class="nav-link is-active" href="/guides/">Guides</a>
+        </div>
+        <div class="privacy-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+          <span>100% Browser-Local</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" class="guide-shell">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Progress Billing Calculator</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <a href="/guides/">Guides</a>
+      <span class="sep" aria-hidden="true">/</span>
+      <span aria-current="page">Retainage Formulas</span>
+    </nav>
+
+    <div class="article-layout">
+      <article class="article-card">
+        <header class="article-header">
+          <div class="eyebrow">Retainage &amp; Release Math</div>
+          <h1>How Construction Retainage Works: Dual-Rate Formulas (Completed Work vs. Stored Materials) &amp; Retainage Release</h1>
+          <p class="article-lead">Retainage is simple when a contract uses one flat percentage across every line item. In practice, commercial subcontracts split rates between installed work and stored materials, exempt bond lines, and step down at 50% completion. Here is the exact math for every case.</p>
+          <div class="article-meta">
+            <span>Updated Dec 21, 2026</span>
+            <span>6 min read</span>
+            <span>Integer-cent precision</span>
+          </div>
+        </header>
+
+        <div class="article-body">
+          <h2 id="dual-rate-formula">The Dual-Rate Retainage Formula (Lines 5a &amp; 5b)</h2>
+          <p>On a G702-style Application Summary, retainage is split into two components so owners and GCs can apply different withholding rates to installed labor/materials versus uninstalled materials sitting on site:</p>
+
+          <div class="formula-card" role="region" aria-label="Dual-rate retainage formulas">
+            <span class="formula-label">Exact Per-Row &amp; Summary Formulas</span>
+            <span class="formula-line">Line 5a (Completed Work Retainage)  = &Sigma; round_half_up((Col D + Col E) &times; Work Ret. %)</span>
+            <span class="formula-line">Line 5b (Stored Materials Retainage) = &Sigma; round_half_up(Col F &times; Stored Ret. %)</span>
+            <span class="formula-line">Line 5  (Total Retainage Held)       = Line 5a + Line 5b</span>
+            <span class="formula-line">Line 6  (Total Earned Less Retainage)= Line 4 &minus; Line 5</span>
+          </div>
+
+          <p>In the <a href="/">Mapline Ops Progress Billing Workbench</a>, you set project defaults in <strong>Work Retainage (%)</strong> and <strong>Stored Materials Ret. (%)</strong> under Project Details. If a specific line item needs its own rate &mdash; such as <code>0%</code> on a Performance Bond or Permits row &mdash; enter that percentage in the row's <code>Ret. %</code> column. When <code>Ret. %</code> is populated on a row, it overrides both work and stored retainage rates on that row only.</p>
+
+          <h2 id="worked-dual-rate">Worked Example: 10% Work / 5% Stored + 0% Bond Override</h2>
+          <p>Consider a structural package with default retainage set to <strong>10% on Completed Work</strong>, <strong>5% on Stored Materials</strong>, and a <strong>0% override</strong> on Item 01 (Performance Bond &amp; Permits):</p>
+
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Dual-rate retainage worked example">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Description</th>
+                  <th class="num">Work (D+E)</th>
+                  <th class="num">Work %</th>
+                  <th class="num">Line 5a</th>
+                  <th class="num">Stored (F)</th>
+                  <th class="num">Stored %</th>
+                  <th class="num">Line 5b</th>
+                  <th class="num">Row Ret. (I)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono">01</td>
+                  <td>Performance Bond &amp; Permits</td>
+                  <td class="num">$15,000.00</td>
+                  <td class="num">0.0%</td>
+                  <td class="num">$0.00</td>
+                  <td class="num">$0.00</td>
+                  <td class="num">0.0%</td>
+                  <td class="num">$0.00</td>
+                  <td class="num">$0.00</td>
+                </tr>
+                <tr>
+                  <td class="mono">02</td>
+                  <td>Structural Steel Erection</td>
+                  <td class="num">$140,000.00</td>
+                  <td class="num">10.0%</td>
+                  <td class="num">$14,000.00</td>
+                  <td class="num">$36,000.00</td>
+                  <td class="num">5.0%</td>
+                  <td class="num">$1,800.00</td>
+                  <td class="num">$15,800.00</td>
+                </tr>
+                <tr>
+                  <td class="mono">03</td>
+                  <td>Curtain Wall &amp; Glazing</td>
+                  <td class="num">$45,000.00</td>
+                  <td class="num">10.0%</td>
+                  <td class="num">$4,500.00</td>
+                  <td class="num">$24,000.00</td>
+                  <td class="num">5.0%</td>
+                  <td class="num">$1,200.00</td>
+                  <td class="num">$5,700.00</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="2">TOTALS</td>
+                  <td class="num">$200,000.00</td>
+                  <td class="num">&mdash;</td>
+                  <td class="num">$18,500.00</td>
+                  <td class="num">$60,000.00</td>
+                  <td class="num">&mdash;</td>
+                  <td class="num">$3,000.00</td>
+                  <td class="num">$21,500.00</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <p>Here, Line 4 (Total Completed &amp; Stored) is <strong>$260,000.00</strong>, Line 5a is <strong>$18,500.00</strong>, Line 5b is <strong>$3,000.00</strong>, Line 5 Total Retainage is <strong>$21,500.00</strong>, and Line 6 (Total Earned Less Retainage) is <strong>$238,500.00</strong>.</p>
+
+          <h2 id="cent-rounding">Why Cent-Exact Half-Up Rounding Prevents Rejection</h2>
+          <p>Spreadsheets that calculate retainage in floating-point dollars often display rounded values per row while summing unrounded decimals underneath. That creates a 1&cent; or 2&cent; gap between the Continuation Sheet Column I total and Summary Line 5.</p>
+          <p>The Mapline Ops Progress Billing Workbench stores all dollar inputs as <strong>integer cents</strong> and rounds every row's work retainage and stored retainage using exact <strong>half-up basis-point arithmetic</strong> before summing to Line 5a and Line 5b. For example, <code>$12,345.67 &times; 7.5% = $925.92525</code> rounds cleanly to <strong>$925.93</strong>, and Summary Line 5 is always the exact integer sum of the Continuation Sheet rows.</p>
+
+          <h2 id="step-down-release">Modeling a 50% Substantial Completion Retainage Step-Down</h2>
+          <p>Many public and commercial contracts reduce retainage once the project reaches 50% completion &mdash; either by dropping the cumulative retainage rate from 10% to 5% on all completed work, or by holding 0% retainage on work billed after the 50% mark (effectively capping retainage at 5% of total contract value).</p>
+          <p>Here is how a cumulative 10% &rarr; 5% step-down flows through Lines 4&ndash;8 on a <strong>$400,000.00</strong> contract:</p>
+
+          <div class="table-scroll" tabindex="0" role="region" aria-label="50 percent retainage step-down comparison">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th>Summary Line</th>
+                  <th class="num">Draw #4 (50% Complete, 10% Ret.)</th>
+                  <th class="num">Draw #5 (65% Complete, 5% Ret.)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Line 4 &mdash; Total Completed &amp; Stored</td>
+                  <td class="num">$200,000.00</td>
+                  <td class="num">$260,000.00</td>
+                </tr>
+                <tr>
+                  <td>Line 5 &mdash; Total Retainage Held</td>
+                  <td class="num">$20,000.00</td>
+                  <td class="num">$13,000.00</td>
+                </tr>
+                <tr>
+                  <td>Line 6 &mdash; Total Earned Less Retainage</td>
+                  <td class="num">$180,000.00</td>
+                  <td class="num">$247,000.00</td>
+                </tr>
+                <tr>
+                  <td>Line 7 &mdash; Less Previous Certificates (Prior L6)</td>
+                  <td class="num">&mdash;</td>
+                  <td class="num">$180,000.00</td>
+                </tr>
+                <tr class="row-highlight">
+                  <td>Line 8 &mdash; CURRENT PAYMENT DUE</td>
+                  <td class="num">&mdash;</td>
+                  <td class="num">$67,000.00</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout callout-amber">
+            <div class="callout-title">Always Attach Written Consent for Retainage Reduction</div>
+            <p>Notice that Draw #5 pays <strong>$67,000.00</strong>: $60,000.00 of newly installed work plus <strong>$7,000.00</strong> in net retainage reduction ($20,000.00 held &minus; $13,000.00 required). Before lowering <code>Work Retainage (%)</code> from 10% to 5% on your pay application, confirm the GC and surety (if bonded) have issued written approval for retainage reduction.</p>
+          </div>
+
+          <h2 id="faq">Frequently Asked Questions</h2>
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary>Why do G702 pay applications split retainage into Line 5a and Line 5b?</summary>
+              <div class="faq-answer"><p>Contracts frequently hold different retainage percentages on installed work (Line 5a, Columns D + E) versus uninstalled stored materials (Line 5b, Column F).</p></div>
+            </details>
+            <details class="faq-item">
+              <summary>How do you handle 0% retainage on bonds, permits, or mobilization lines?</summary>
+              <div class="faq-answer"><p>Enter <code>0</code> in that specific row's <code>Ret. %</code> column in the Schedule of Values. It overrides the default rate on that row without affecting any other line item.</p></div>
+            </details>
+            <details class="faq-item">
+              <summary>How does a 50% substantial completion retainage step-down affect Current Payment Due?</summary>
+              <div class="faq-answer"><p>Lowering the cumulative retainage percentage reduces Line 5 and increases Line 6. When prior Line 6 is subtracted on Line 7, Line 8 automatically captures both new work earned and the net retainage released.</p></div>
+            </details>
+          </div>
+        </div>
+      </article>
+
+      <aside class="toc-sidebar" aria-label="On this page">
+        <div class="toc-box">
+          <div class="toc-title">On this page</div>
+          <ul class="toc-list">
+            <li><a href="#dual-rate-formula">Dual-Rate Formula (5a &amp; 5b)</a></li>
+            <li><a href="#worked-dual-rate">Worked Dual-Rate Example</a></li>
+            <li><a href="#cent-rounding">Cent-Exact Rounding</a></li>
+            <li><a href="#step-down-release">50% Retainage Step-Down</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-cta">
+          <h3>Calculate dual-rate retainage</h3>
+          <p>Set separate Work &amp; Stored retainage rates and per-row overrides with live cent-exact Line 5a/5b totals.</p>
+          <a class="btn btn-primary" href="/">Open Calculator &rarr;</a>
+        </div>
+      </aside>
+    </div>
+
+    <section class="cta-banner" aria-label="Open Progress Billing Calculator">
+      <div>
+        <h2>Ready to build your pay application?</h2>
+        <p>Run cent-exact retainage, change orders, and automated cross-checks locally in your browser &mdash; with CSV, JSON backup, and print-ready PDF export.</p>
+      </div>
+      <a class="btn btn-primary" href="/">Open Billing Calculator &rarr;</a>
+    </section>
+
+    <section class="related-section" aria-label="Related progress billing guides">
+      <h2>Related Progress Billing Guides</h2>
+      <div class="related-grid">
+        <a class="related-card" href="/guides/how-to-fill-out-g702-g703-pay-application/">
+          <strong>How to Fill Out a G702 / G703 Construction Pay Application</strong>
+          <span>Column-by-column A&ndash;I and Summary Lines 1&ndash;9 walkthrough.</span>
+        </a>
+        <a class="related-card" href="/guides/billing-stored-materials-g703/">
+          <strong>How to Bill Stored Materials on a G703 Without Double-Counting</strong>
+          <span>Multi-draw Column F &rarr; Column E transfer walkthrough.</span>
+        </a>
+        <a class="related-card" href="/guides/fix-pay-application-math-errors/">
+          <strong>Catch &amp; Fix Pay Application Math Errors Before GC Submission</strong>
+          <span>Fix SOV mismatches, 1&cent; rounding drift, and Line 7 errors.</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="footer-links">
+        <a href="/">Progress Billing Calculator</a>
+        <a href="/guides/">All Guides</a>
+        <a href="/guides/how-to-fill-out-g702-g703-pay-application/">G702 / G703 Walkthrough</a>
+        <a href="/guides/construction-retainage-calculator-formula/">Retainage Formulas</a>
+        <a href="/guides/billing-stored-materials-g703/">Stored Materials</a>
+        <a href="/guides/fix-pay-application-math-errors/">Fix Pay-App Math Errors</a>
+      </div>
+      <p><strong>Trademark &amp; Independence Notice:</strong> Mapline Ops is independent and is not affiliated with, endorsed by, or sponsored by the American Institute of Architects (AIA). AIA&reg;, G702&reg;, and G703&reg; are registered trademarks of the American Institute of Architects.</p>
+      <p><strong>Privacy &amp; Calculation Notice:</strong> Runs 100% locally in your browser. No project data is uploaded to any server. Educational calculation guide &mdash; verify all figures against your executed contract before submission.</p>
+    </footer>
+  </main>
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "32933637abd846be851a83096a312854"}'></script>
+</body>
+</html>
